@@ -938,6 +938,14 @@
     body.print-rpt .insight.alt:not([open]) > *:not(summary) { display: block !important; }
   }
   .bd-row { align-items: end; }
+  .rpt-tk { padding: 8px 0; border-bottom: 1px dashed #e3ddcd; }
+  .rpt-tk b { display: block; color: #4d5a2f; }
+  .help-seg { display: flex; gap: 6px; margin: 4px 0 10px; }
+  .help-seg button { flex: 1; padding: 10px 6px; border-radius: 10px; border: 1px solid #d9d3c3; background: #fff; font: inherit; color: var(--ink); }
+  .help-seg button.on { background: #4d5a2f; color: #fff; border-color: #4d5a2f; }
+  .sh-tag { display: inline-block; font-size: .82em; padding: 0 6px; margin-right: 4px; border-radius: 8px; background: #efe9da; color: #5b5546; }
+  .sh-tag.cat { background: #e3ead2; color: #3c4724; }
+  .ad-prev { margin-top: 10px; padding: 10px; border: 1px dashed #cfc7b2; border-radius: 10px; background: #fbfaf5; }
   .hmode { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0; }
   .hmode button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 14px; border: 1.5px solid #d9d3c3; background: #fbfaf5; color: var(--ink); cursor: pointer; text-align: center; }
   .hmode button b { font-size: calc(15.5rem / 16 * var(--fs)); }
@@ -1124,11 +1132,11 @@
       <img class="wp-hero-img" data-brand="welcome" alt="小兔子、小老鼠和小鳥帶著帳本與信封，一起走進 Judy Notes" width="330" height="225">
       <div class="wp-brand" id="wpTitle">Judy Notes</div>
       <div class="wp-sub">一人事業營運助手</div>
-      <p class="wp-value">預約、收支、客人的問題，記在同一個地方。</p>
+      <p class="wp-value">讓一個人經營事業，也能更省力、更有方向。</p>
       <img class="wp-divider" data-brand="orn_divider" alt="" width="180" height="22">
     </div>
     <div class="wp-actions" id="wpFirstBtns">
-      <div class="wp-ask">今天想先做哪一件？<small>不用先設定，用到再問你。</small></div>
+      <div class="wp-ask">今天想先做哪一件？<small>不用先設定，直接開始就好。</small></div>
       <div class="wp-tiles">
         <button type="button" data-wgo="money"><img data-brand="st_ledger" alt=""><b>記一筆收支</b><small>收到的、花掉的錢</small></button>
         <button type="button" data-wgo="appt"><img data-brand="st_calendar" alt=""><b>記一筆預約</b><small>誰、哪天、做什麼</small></button>
@@ -1240,7 +1248,7 @@
 <div class="wrap">
   <header class="top">
     <div class="brand">Judy Notes<small>一人事業營運助手</small></div>
-    <div class="hdr-btns"><button type="button" class="hdr-undo" id="hdrUndo" style="display:none"></button><button class="btn-line" id="hdrStudio">🔎 找功能</button><button type="button" class="btn-line hdr-notice" id="hdrNotice">ⓘ 使用須知</button><button class="btn-line" data-page="settings">設定與備份</button></div>
+    <div class="hdr-btns"><button type="button" class="hdr-undo" id="hdrUndo" style="display:none"></button><button class="btn-line" id="hdrStudio">🔎 找功能・回報</button><button type="button" class="btn-line hdr-notice" id="hdrNotice">ⓘ 使用須知</button><button class="btn-line" data-page="settings">設定與備份</button></div>
   </header>
   <div class="warn" id="storageWarn"></div>
   <div class="bak-remind" id="bakRemind" role="status">
@@ -1501,11 +1509,12 @@
       <div class="month-bar rpt-month no-print"><button type="button" data-rptm="-1">◀ 上個月</button><div class="month-label" id="rptMonthLbl"></div><button type="button" data-rptm="1">下個月 ▶</button></div>
       <div class="print-only" id="rptPrintHead"></div>
       <div id="rptBody"></div>
-      <h3 class="rpt-h">③ 看到什麼、可以試什麼 <span class="opt">（依全部紀錄整理，不是 AI 分析）</span></h3>
+      <div id="rptNow"><h3 class="rpt-h">④ 現在可以試什麼 <span class="opt">（依目前全部紀錄整理，不是 AI 分析）</span></h3>
       <div id="starter"></div>
       <div id="factWrap"><h4>現在的狀況</h4><div class="rows" id="factList"></div></div>
       <div id="insightWrap"><h4>可以先試的一件事 <span class="opt">（其他最多兩項備選）</span></h4><div id="insightList"></div></div>
-      <div id="goodWrap"><h4>做得不錯的地方</h4><div id="goodList"></div></div>
+      <div id="goodWrap"><h4>做得不錯的地方</h4><div id="goodList"></div></div></div>
+      <div id="rptPast" class="meta" style="display:none;margin-top:14px">這是過去月份的報告，只整理當時的紀錄。「現在可以試什麼」只在本月的報告出現。</div>
     </div></section>
     <section class="card no-print">
       <h2>資料夠不夠判斷？</h2>
@@ -1596,6 +1605,10 @@
       <div><b>📖 關於 Judy Notes</b><div class="note">再看一次產品介紹。不會重設設定，也不會動到任何紀錄。</div></div>
       <button class="btn-line" id="aboutJN">查看</button>
     </section>
+    <section class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <div><b>✉️ 回報使用問題</b><div class="note">寫一兩句遇到的狀況，系統資訊會自動附上，不含客人資料。</div></div>
+      <button class="btn-line" id="setReport">回報</button>
+    </section>
     <section class="card">
       <h2>文字大小</h2>
       <div class="seg fs-seg" id="fsSeg"><button type="button" data-fs="1">標準</button><button type="button" data-fs="1.15">較大</button><button type="button" data-fs="1.3">特大</button></div>
@@ -1660,11 +1673,12 @@
       </details>
     </details>
     <details class="card set-sec" id="msgCard"><summary>常用訊息與工作室資訊</summary>
-      <p class="note" style="margin-top:0">這裡的工作室資訊<b>填一次就好</b>。傳訊息給客人時，會自動放進每位客人自己的名字、日期、時間和服務，<b>不用每次重打</b>。</p>
+      <p class="note" style="margin-top:0">填一次，傳訊息時自動帶入。有需要再補充，不填也能使用。</p>
       <label for="stName">工作室名稱</label><input type="text" id="stName" maxlength="40">
-      <label for="stAddr">地址與到店方式</label><textarea id="stAddr" maxlength="300"></textarea>
-      <label for="stRules">預約前注意事項</label><textarea id="stRules" maxlength="500"></textarea>
-      <label for="stCare">服務後照護說明</label><textarea id="stCare" maxlength="500"></textarea>
+      <div id="adBox"></div>
+      <label for="stRules">所有客人都適用的預約規則</label><textarea id="stRules" maxlength="500" placeholder="例如：遲到 15 分鐘以上需改約"></textarea>
+      <label for="stCare">通用照護說明</label><textarea id="stCare" maxlength="500"></textarea>
+      <p class="note">不會自動套到每項服務。各服務的注意事項和照護，在「服務項目」裡分別設定。</p>
       <details class="adv" id="msgTplDet"><summary>我的常用訊息（自訂訊息範本）</summary>
         <p class="note" style="margin-top:6px">系統會自動填入客人的預約資料，複製後即可自行傳給客人。<br>綠底是系統自動填入的資料（範例用假資料王小明）。<br>在這裡修改範本，<b>之後每一則</b>都會用新的文字；只想改這一次，在傳訊息的畫面直接改就好。</p>
         <div id="msgTplList"></div>
@@ -1739,10 +1753,22 @@
 
 <div class="modal" id="helpModal">
   <div class="box">
-    <h2>🔎 找功能・求助</h2>
-    <input type="search" id="helpQ" placeholder="想做什麼？例如：改價格、扣錯堂、備份" aria-label="想做什麼">
-    <div id="helpList" style="margin-top:8px"></div>
-    <div class="ask-box" style="margin-top:14px"><b>還是找不到？</b><div class="meta" style="margin:4px 0 8px">按下面的按鈕，把複製到的內容貼給賣你這個工具的人。只有版本、畫面位置和裝置資訊，不會有客人資料。</div><button type="button" class="btn-sm main" id="helpReport">📋 複製問題回報資訊</button><div id="helpReportOut"></div></div>
+    <h2>🔎 Judy Notes 使用協助</h2>
+    <div class="help-seg" role="tablist"><button type="button" role="tab" data-helptab="find" class="on" aria-selected="true">🔎 找功能</button><button type="button" role="tab" data-helptab="report" aria-selected="false">✉️ 回報問題</button></div>
+    <div id="helpFind">
+      <input type="search" id="helpQ" placeholder="想做什麼？例如：改價格、扣錯堂、備份" aria-label="想做什麼">
+      <div id="helpList" style="margin-top:8px"></div>
+      <div class="meta" style="margin-top:10px">找不到，或是操作時出現問題？<button type="button" class="linkbtn" data-helptab="report">回報使用問題</button></div>
+    </div>
+    <div id="helpRep" style="display:none">
+      <label for="hrOrder">序號後 4 碼或訂單編號</label><input type="text" id="hrOrder" maxlength="30" autocomplete="off">
+      <label for="hrDesc">遇到什麼狀況？（一兩句就好）</label><textarea id="hrDesc" maxlength="400" placeholder="例如：按「完成服務・結帳」之後，畫面沒有反應。"></textarea>
+      <div class="meta">需要的話可以附上截圖或螢幕錄影，請先遮住客人的姓名、電話。<b>請不要寄完整備份檔。</b></div>
+      <details class="adv" id="hrPrevBox"><summary>寄出前看一下內容</summary><textarea id="hrPrev" readonly style="min-height:calc(180px * var(--fs))"></textarea><div class="meta">系統資訊只有版本、時間、頁面、功能代號、錯誤代號、裝置和瀏覽器、是否示範模式，不包含客人資料或你輸入的內容。</div></details>
+      <div class="btns"><button type="button" class="btn-save dark" id="hrMail">✉️ 開啟 Email 回報</button></div>
+      <div class="tb" style="margin-top:6px"><button type="button" class="btn-sm" id="helpReport">📋 複製回報內容</button></div>
+      <div id="helpReportOut"></div>
+    </div>
     <div class="meta" style="margin-top:10px" id="helpVer"></div>
     <div class="btns"><button type="button" class="btn-cancel" id="helpClose" style="flex:1">關閉</button></div>
   </div>
@@ -2125,6 +2151,9 @@
     out.settings.growth = { stats: Array.isArray(gr.stats) ? gr.stats : [], res: (gr.res && typeof gr.res === 'object') ? gr.res : {}, profile: (gr.profile && typeof gr.profile === 'object') ? gr.profile : {}, aiMode: gr.aiMode || '', stages: (gr.stages && typeof gr.stages === 'object') ? gr.stages : {}, recent: Array.isArray(gr.recent) ? gr.recent : [] };
     if (gr.noFace === true) out.settings.growth.noFace = true;
     if (gr.noVideo === true) out.settings.growth.noVideo = true;
+    // v3.6.9：LINE 開啟偏好、靈感牌略過動畫（v3.6.8 起的選填設定；之前讀取時會被略過，現在保留）
+    if (gr.lineApp === 'oa' || gr.lineApp === 'line') out.settings.growth.lineApp = gr.lineApp;
+    if (gr.lampNoAnim === true) out.settings.growth.lampNoAnim = true;
     if (gr.resWhere && typeof gr.resWhere === 'object') { var rw = {}; Object.keys(gr.resWhere).forEach(function (k) { if (typeof gr.resWhere[k] === 'string' && gr.resWhere[k].trim()) rw[k] = gr.resWhere[k].slice(0, 80); }); if (Object.keys(rw).length) out.settings.growth.resWhere = rw; }
     // v1.5：預約提醒（預設開啟、前一天）
     // v1.6：營業時間（查空檔用）、工作室資訊與自訂訊息
@@ -2156,6 +2185,14 @@
     HH.dayMode = dayM; HH.timeMode = timeM; HH.openWeek = oW || []; HH.openDates = oD || [];
     var st = (s.studio && typeof s.studio === 'object') ? s.studio : {};
     out.settings.studio = { name: st.name || '', address: st.address || '', rules: st.rules || '', care: st.care || '' };
+    // v3.6.9：地址選單的選項（選填）。訊息只讀 address；這裡只是讓下次打開時選單還在
+    if (typeof st.addrFree === 'string') out.settings.studio.addrFree = st.addrFree.slice(0, 300);
+    if (st.addrParts && typeof st.addrParts === 'object' && /^(shop|home|visit|online)$/.test(st.addrParts.type)) {
+      var ap = { type: st.addrParts.type, mode: st.addrParts.mode === 'free' ? 'free' : 'pick' };
+      ['city', 'dist', 'street', 'station', 'exit', 'walk', 'other'].forEach(function (k) { if (typeof st.addrParts[k] === 'string' && st.addrParts[k]) ap[k] = st.addrParts[k].slice(0, 100); });
+      if (st.addrParts.hide === true) ap.hide = true;
+      out.settings.studio.addrParts = ap;
+    }
     out.settings.msgTpl = (s.msgTpl && typeof s.msgTpl === 'object') ? s.msgTpl : {};
     var rm = (s.remind && typeof s.remind === 'object') ? s.remind : {};
     out.settings.remind = { on: rm.on !== false, days: [1, 2, 3].indexOf(rm.days) >= 0 ? rm.days : 1 };
@@ -2210,8 +2247,13 @@
     var w = $('storageWarn');
     if (!storageOK) { w.textContent = '⚠️ 這個瀏覽器目前無法儲存資料（可能是無痕模式或已關閉儲存功能），新增的內容不會被存下來。'; w.style.display = 'block'; }
     else if (loadBlocked) { w.textContent = '⚠️ 讀取原本的資料時發生問題。為了避免覆蓋原本的紀錄，目前暫停儲存。可以到「設定與備份」用備份檔匯入還原。'; w.style.display = 'block'; }
+    else if (otherWin) { w.innerHTML = '⚠️ 另一個視窗或分頁剛改過資料。為了不蓋掉那邊的內容，這個視窗先暫停儲存。<button type="button" class="btn-sm" onclick="location.reload()">重新整理這個視窗</button>'; w.style.display = 'block'; }
+    else if (storeChars > 4200000) { w.textContent = '⚠️ 資料量已接近這個瀏覽器的儲存上限。請先到「設定與備份」下載備份；之後如果存不進去，畫面會提醒你，已經存好的資料不會不見。'; w.style.display = 'block'; }
     else w.style.display = 'none';
   }
+  // v3.6.9：同時開兩個視窗時，避免舊畫面把另一邊剛存的資料蓋掉
+  var otherWin = false, storeChars = 0;
+  window.addEventListener('storage', function (e) { if (e.key === K_REC || e.key === K_EXT || e.key === K_OPS) { otherWin = true; setWarn(); } });
 
   // ===== 寫入：失敗就還原；成功的話記下上一步，可以「復原」 =====
   var lastSnap = null;
@@ -2248,15 +2290,18 @@
   }
   function commit(mutate, force) {
     if (loadBlocked && !force) return '目前暫停儲存（原本資料讀取有問題），這次的內容沒有存進去。';
+    if (otherWin && !force) { setWarn(); return '另一個視窗剛改過資料，這個視窗的這次內容沒有存進去（避免蓋掉那邊的資料）。請重新整理這個視窗後再做一次。'; }
     var prev = snapshot(), demoOn = !demoGuardOff && hasDemo();
     try {
       mutate();
       // v2.7.1：體驗示範期間，新增的資料一律標成練習資料；不能修改或刪除體驗前就有的正式資料
       if (demoOn) { var ge = demoGuard(prev); if (ge) { restoreSnap(prev); setTimeout(function () { toast('示範體驗中不能修改正式資料。請先按最上方「結束體驗，開始使用我的工作室」。', false); }, 0); return ge; } }
       syncFollows();
-      localStorage.setItem(K_REC, JSON.stringify(records));
-      localStorage.setItem(K_EXT, JSON.stringify(extra));
-      localStorage.setItem(K_OPS, JSON.stringify(ops));
+      var jr = JSON.stringify(records), je = JSON.stringify(extra), jo = JSON.stringify(ops);
+      localStorage.setItem(K_REC, jr);
+      localStorage.setItem(K_EXT, je);
+      localStorage.setItem(K_OPS, jo);
+      storeChars = jr.length + je.length + jo.length;
       storageOK = true;
       if (force) loadBlocked = false;
       lastSnap = prev; commitSeq++;
@@ -2689,16 +2734,90 @@
     return {
       '客人': c ? c.name : '', '日期': a ? dtText(a.date).replace(/ $/, '') : (ctx.date ? dtText(ctx.date) : ''), '時間': a ? (a.time || '') : (ctx.time || ''),
       '服務': its.length ? itemsLabel(its) : '', '服務時間': minOk ? String(mins) : '', '價格': prices.join('、'),
-      '地址': st.address || '', '工作室': st.name || '', '注意事項': st.rules || '', '照護說明': st.care || '',
+      '地址': studioAddrText(), '工作室': st.name || '', '注意事項': msgPrepText(svcs, ctx), '照護說明': msgCareText(svcs, ctx),
       '尾款': a && a.status === 'done' && visitOutstanding(a) > 0 ? money(visitOutstanding(a)) : '',
       '回訪服務': ctx.followLabel || '', '回訪日期': ctx.followDate ? dtText(ctx.followDate).replace(/ $/, '') : '', '可預約時間': ctx.slotsText || '', '常見問題回答': ''
     };
   }
-  function fillMsg(tpl, vars) {
-    var miss = [];
-    var txt = tpl.replace(/\{([^{}]+)\}/g, function (m0, k) { if (!(k in vars)) return m0; if (vars[k]) return vars[k]; if (miss.indexOf(k) < 0) miss.push(k); return '【請補：' + k + '】'; });
+  // ===== v3.6.9：工作室地點（訊息裡的 {地址}）=====
+  // 相容做法：訊息和舊版一律只讀 studio.address（一段完整文字）。新版的選單只是幫忙「組出」這段文字，另外把選項存在 studio.addrParts。
+  //   原本已經存好的完整地址：沒有 addrParts，就當成「直接填寫」顯示，不會被拆開或改掉。
+  var TW_AREAS = (function () { var o = {}; '臺北市:中正區 大同區 中山區 松山區 大安區 萬華區 信義區 士林區 北投區 內湖區 南港區 文山區|新北市:板橋區 三重區 中和區 永和區 新莊區 新店區 樹林區 鶯歌區 三峽區 淡水區 汐止區 瑞芳區 土城區 蘆洲區 五股區 泰山區 林口區 深坑區 石碇區 坪林區 三芝區 石門區 八里區 平溪區 雙溪區 貢寮區 金山區 萬里區 烏來區|基隆市:仁愛區 信義區 中正區 中山區 安樂區 暖暖區 七堵區|桃園市:桃園區 中壢區 大溪區 楊梅區 蘆竹區 大園區 龜山區 八德區 龍潭區 平鎮區 新屋區 觀音區 復興區|新竹市:東區 北區 香山區|新竹縣:竹北市 竹東鎮 新埔鎮 關西鎮 湖口鄉 新豐鄉 芎林鄉 橫山鄉 北埔鄉 寶山鄉 峨眉鄉 尖石鄉 五峰鄉|苗栗縣:苗栗市 頭份市 苑裡鎮 通霄鎮 竹南鎮 後龍鎮 卓蘭鎮 大湖鄉 公館鄉 銅鑼鄉 南庄鄉 頭屋鄉 三義鄉 西湖鄉 造橋鄉 三灣鄉 獅潭鄉 泰安鄉|臺中市:中區 東區 南區 西區 北區 北屯區 西屯區 南屯區 太平區 大里區 霧峰區 烏日區 豐原區 后里區 石岡區 東勢區 和平區 新社區 潭子區 大雅區 神岡區 大肚區 沙鹿區 龍井區 梧棲區 清水區 大甲區 外埔區 大安區|彰化縣:彰化市 員林市 和美鎮 鹿港鎮 溪湖鎮 二林鎮 田中鎮 北斗鎮 花壇鄉 芬園鄉 大村鄉 永靖鄉 伸港鄉 線西鄉 福興鄉 秀水鄉 埔心鄉 埔鹽鄉 大城鄉 芳苑鄉 竹塘鄉 社頭鄉 二水鄉 田尾鄉 埤頭鄉 溪州鄉|南投縣:南投市 埔里鎮 草屯鎮 竹山鎮 集集鎮 名間鄉 鹿谷鄉 中寮鄉 魚池鄉 國姓鄉 水里鄉 信義鄉 仁愛鄉|雲林縣:斗六市 斗南鎮 虎尾鎮 西螺鎮 土庫鎮 北港鎮 古坑鄉 大埤鄉 莿桐鄉 林內鄉 二崙鄉 崙背鄉 麥寮鄉 東勢鄉 褒忠鄉 臺西鄉 元長鄉 四湖鄉 口湖鄉 水林鄉|嘉義市:東區 西區|嘉義縣:太保市 朴子市 布袋鎮 大林鎮 民雄鄉 溪口鄉 新港鄉 六腳鄉 東石鄉 義竹鄉 鹿草鄉 水上鄉 中埔鄉 竹崎鄉 梅山鄉 番路鄉 大埔鄉 阿里山鄉|臺南市:中西區 東區 南區 北區 安平區 安南區 永康區 歸仁區 新化區 左鎮區 玉井區 楠西區 南化區 仁德區 關廟區 龍崎區 官田區 麻豆區 佳里區 西港區 七股區 將軍區 學甲區 北門區 新營區 後壁區 白河區 東山區 六甲區 下營區 柳營區 鹽水區 善化區 大內區 山上區 新市區 安定區|高雄市:新興區 前金區 苓雅區 鹽埕區 鼓山區 旗津區 前鎮區 三民區 楠梓區 小港區 左營區 仁武區 大社區 岡山區 路竹區 阿蓮區 田寮區 燕巢區 橋頭區 梓官區 彌陀區 永安區 湖內區 鳳山區 大寮區 林園區 鳥松區 大樹區 旗山區 美濃區 六龜區 內門區 杉林區 甲仙區 桃源區 那瑪夏區 茂林區 茄萣區|屏東縣:屏東市 潮州鎮 東港鎮 恆春鎮 萬丹鄉 長治鄉 麟洛鄉 九如鄉 里港鄉 鹽埔鄉 高樹鄉 萬巒鄉 內埔鄉 竹田鄉 新埤鄉 枋寮鄉 新園鄉 崁頂鄉 林邊鄉 南州鄉 佳冬鄉 琉球鄉 車城鄉 滿州鄉 枋山鄉 三地門鄉 霧臺鄉 瑪家鄉 泰武鄉 來義鄉 春日鄉 獅子鄉 牡丹鄉|宜蘭縣:宜蘭市 羅東鎮 蘇澳鎮 頭城鎮 礁溪鄉 壯圍鄉 員山鄉 冬山鄉 五結鄉 三星鄉 大同鄉 南澳鄉|花蓮縣:花蓮市 鳳林鎮 玉里鎮 新城鄉 吉安鄉 壽豐鄉 光復鄉 豐濱鄉 瑞穗鄉 富里鄉 秀林鄉 萬榮鄉 卓溪鄉|臺東縣:臺東市 成功鎮 關山鎮 卑南鄉 鹿野鄉 池上鄉 東河鄉 長濱鄉 太麻里鄉 大武鄉 綠島鄉 海端鄉 延平鄉 金峰鄉 達仁鄉 蘭嶼鄉|澎湖縣:馬公市 湖西鄉 白沙鄉 西嶼鄉 望安鄉 七美鄉|金門縣:金城鎮 金湖鎮 金沙鎮 金寧鄉 烈嶼鄉 烏坵鄉|連江縣:南竿鄉 北竿鄉 莒光鄉 東引鄉'.split('|').forEach(function (l) { var p = l.split(':'); o[p[0]] = p[1].split(' '); }); return o; })();
+  var AD_TYPE = [['shop', '工作室'], ['home', '居家工作室'], ['visit', '到府服務'], ['online', '線上服務']];
+  function studioAddrText() { return ((extra.settings.studio || {}).address || '').trim(); }
+  function addrParts() { var st = extra.settings.studio || {}, p = st.addrParts; if (p && p.type) return p; return { type: 'shop', mode: st.address ? 'free' : 'pick' }; }
+  function composeAddr(p, free) {
+    if (p.type === 'online') return '線上服務' + (p.other ? '（' + p.other + '）' : '');
+    if (p.type === 'visit') return '到府服務' + (p.city ? '（' + p.city + (p.dist || '') + '）' : '') + (p.other ? '\n' + p.other : '');
+    var line = p.mode === 'free' ? (free || '').trim() : ((p.city || '') + (p.dist || '') + (p.hide ? '' : (p.street || '')));
+    if (p.mode !== 'free' && p.hide && line) line += '（完整地址預約確認後再私訊給您）';
+    var tr = [p.station ? p.station + (/站$/.test(p.station) ? '' : '站') + (p.exit ? ' ' + p.exit + (/出口$/.test(p.exit) ? '' : ' 號出口') : '') : '', p.walk ? '步行約 ' + p.walk + ' 分鐘' : ''].filter(Boolean).join('，');
+    return [line, tr ? '交通：' + tr : '', p.mode !== 'free' && p.other ? p.other : ''].filter(Boolean).join('\n');
+  }
+  function renderAddr() {
+    var p = addrParts(), st = extra.settings.studio || {}, h = '<label style="margin-top:12px">服務地點</label><div class="chips" id="adType">' + AD_TYPE.map(function (x) { return '<button type="button" data-adtype="' + x[0] + '" class="' + (p.type === x[0] ? 'on' : '') + '" aria-pressed="' + (p.type === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
+    var cityOpt = function (cur) { return '<option value="">縣市</option>' + Object.keys(TW_AREAS).map(function (c) { return '<option' + (c === cur ? ' selected' : '') + '>' + c + '</option>'; }).join(''); };
+    var distOpt = function (city, cur) { return '<option value="">行政區</option>' + (TW_AREAS[city] || []).map(function (d) { return '<option' + (d === cur ? ' selected' : '') + '>' + d + '</option>'; }).join(''); };
+    if (p.type === 'shop' || p.type === 'home') {
+      h += '<div class="chips" id="adMode" style="margin-top:6px"><button type="button" data-admode="pick" class="' + (p.mode !== 'free' ? 'on' : '') + '">選縣市、行政區</button><button type="button" data-admode="free" class="' + (p.mode === 'free' ? 'on' : '') + '">直接貼上完整地址</button></div>';
+      if (p.mode === 'free') h += '<textarea id="adFree" maxlength="300" aria-label="完整地址" placeholder="例如：臺北市大安區○○路 1 段 1 號 3 樓">' + esc(p.type ? (st.addrFree != null ? st.addrFree : st.address || '') : '') + '</textarea>';
+      else h += '<div class="row2"><div><select id="adCity" aria-label="縣市">' + cityOpt(p.city) + '</select></div><div><select id="adDist" aria-label="行政區">' + distOpt(p.city, p.dist) + '</select></div></div><input type="text" id="adStreet" maxlength="80" aria-label="路名、門牌、樓層" placeholder="路名、門牌、樓層" value="' + esc(p.street || '') + '" style="margin-top:6px">' +
+        (p.type === 'home' ? '<label class="check-row"><input type="checkbox" id="adHide"' + (p.hide ? ' checked' : '') + '> 訊息只寫到行政區，完整地址之後再私訊</label>' : '');
+      h += '<details class="adv"' + (p.station || p.walk || p.other ? ' open' : '') + '><summary>交通資訊（選填）</summary><div class="row2"><div><label for="adSta">捷運或車站</label><input type="text" id="adSta" maxlength="30" placeholder="例如：忠孝復興" value="' + esc(p.station || '') + '"></div><div><label for="adExit">出口</label><input type="text" id="adExit" maxlength="10" placeholder="例如：2" value="' + esc(p.exit || '') + '"></div></div>' +
+        '<label for="adWalk">步行幾分鐘</label><input type="number" inputmode="numeric" id="adWalk" min="1" max="60" value="' + esc(p.walk || '') + '">' + (p.mode === 'free' ? '' : '<label for="adOther">其他到店方式</label><input type="text" id="adOther" maxlength="100" placeholder="例如：一樓按 3F 電鈴" value="' + esc(p.other || '') + '">') + '</details>';
+    } else if (p.type === 'visit') h += '<div class="row2" style="margin-top:6px"><div><select id="adCity" aria-label="服務範圍縣市">' + cityOpt(p.city) + '</select></div><div><select id="adDist" aria-label="行政區（選填）">' + distOpt(p.city, p.dist) + '</select></div></div><input type="text" id="adOther" maxlength="100" placeholder="其他說明，例如：需另收車馬費" value="' + esc(p.other || '') + '" style="margin-top:6px">';
+    else h += '<input type="text" id="adOther" maxlength="100" placeholder="例如：用 Google Meet，連結預約後提供" value="' + esc(p.other || '') + '" style="margin-top:6px" aria-label="線上服務說明">';
+    var txt = studioAddrText();
+    h += '<div class="ad-prev"><div class="meta">傳預約確認時會長這樣（範例用假資料）：</div><div class="tpl-prev" style="white-space:pre-line">' + esc(fillMsg(msgTpl('confirm'), Object.assign(msgVars({}), { '客人': '王小明', '日期': '12/04（五）', '時間': '14:00', '服務': '全身舒壓', '地址': txt }), MSG_REQ.confirm).text) + '</div>' + (txt ? '' : '<div class="meta">還沒填地點，訊息會省略「地點」這一行。</div>') + '</div>';
+    $('adBox').innerHTML = h;
+  }
+  function saveAddr(patch) {
+    var p = Object.assign({}, addrParts(), patch || {}), g = function (id) { var el = $(id); return el ? el.value.trim() : undefined; };
+    if (!patch) { ['city', 'dist', 'street', 'station', 'exit', 'walk', 'other'].forEach(function (k, i) { var v = g(['adCity', 'adDist', 'adStreet', 'adSta', 'adExit', 'adWalk', 'adOther'][i]); if (v !== undefined) p[k] = v; }); if ($('adHide')) p.hide = $('adHide').checked; if (p.dist && TW_AREAS[p.city] && TW_AREAS[p.city].indexOf(p.dist) < 0) p.dist = ''; }
+    var free = $('adFree') ? $('adFree').value : null;
+    var er = commit(function () {
+      var st = extra.settings.studio = extra.settings.studio || {};
+      if (free != null) st.addrFree = free.trim();
+      st.addrParts = p;
+      st.address = composeAddr(p, st.addrFree != null ? st.addrFree : st.address);
+    });
+    if (er) { alert(er); return; }
+    renderAddr(); toast('已儲存服務地點', true);
+  }
+  $('msgCard').addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-adtype],[data-admode]'); if (!b) return;
+    if (b.getAttribute('data-adtype')) saveAddr(Object.assign(readAddrInputs(), { type: b.getAttribute('data-adtype') }));
+    else saveAddr(Object.assign(readAddrInputs(), { mode: b.getAttribute('data-admode') }));
+  });
+  function readAddrInputs() { var o = {}; [['city', 'adCity'], ['dist', 'adDist'], ['street', 'adStreet'], ['station', 'adSta'], ['exit', 'adExit'], ['walk', 'adWalk'], ['other', 'adOther']].forEach(function (x) { var el = $(x[1]); if (el) o[x[0]] = el.value.trim(); }); return o; }
+  // v3.6.9：每種訊息「一定要有」的資料；其他沒有的資料就整句省略，不留【請補】
+  var MSG_REQ = { confirm: ['日期', '服務'], remind: ['日期'], prep: ['注意事項'], late: ['時間'], resched: ['日期'], cancel: ['日期'], follow: ['回訪服務'], balance: ['尾款', '日期'], care: ['照護說明'], closed: ['日期', '可預約時間'], slots: ['可預約時間'], intro: ['服務'], faq: ['常見問題回答'] };
+  function fillMsg(tpl, vars, req) {
+    var miss = [], M = '\u0001';
+    var txt = tpl.replace(/\{([^{}]+)\}/g, function (m0, k) { if (!(k in vars)) return m0; if (vars[k]) return vars[k]; if (req && req.indexOf(k) < 0) return M; if (miss.indexOf(k) < 0) miss.push(k); return '【請補：' + k + '】'; });
+    if (txt.indexOf(M) >= 0) {
+      txt = txt.replace(/（[^（）\n]*\u0001[^（）\n]*）/g, '').replace(/\([^()\n]*\u0001[^()\n]*\)/g, '');
+      txt = txt.split('\n').filter(function (l) { return !(l.indexOf(M) >= 0 && (/^[^：:\n]{1,6}[：:]/.test(l) || !l.replace(/[\u0001\s・、，,。]/g, ''))); })
+        .map(function (l) { return l.indexOf(M) < 0 ? l : l.replace(/\u0001/g, '').replace(/\s+・/g, '・').replace(/・(\s*[，。]|\s*$)/g, '$1').replace(/[ 　]{2,}/g, ' ').replace(/\s+$/, ''); }).join('\n');
+    }
     return { text: txt, miss: miss };
   }
+  // 預約前注意事項：工作室共同規則＋這次服務各自的注意事項
+  function msgPrepText(svcs, ctx) {
+    if (ctx && ctx.once && ctx.once.prep) return ctx.once.prep;
+    var st = extra.settings.studio || {}, out = [], seen = {};
+    if ((st.rules || '').trim()) out.push(st.rules.trim());
+    (svcs || []).forEach(function (i) { var sv = getService(i.serviceId); if (sv && (sv.prep || '').trim() && !seen[sv.id]) { seen[sv.id] = 1; out.push((svcs.length > 1 || out.length ? '【' + sv.name + '】\n' : '') + sv.prep.trim()); } });
+    return out.join('\n');
+  }
+  // 服務後照護：只用「這項服務自己設定好的」照護說明；沒設定的不套用別的內容
+  function msgCareText(svcs, ctx) {
+    if (ctx && ctx.once && ctx.once.care) return ctx.once.care;
+    var out = [], seen = {}, have = (svcs || []).map(function (i) { return getService(i.serviceId); }).filter(function (sv) { return sv && (sv.care || '').trim(); });
+    have.forEach(function (sv) { if (seen[sv.id]) return; seen[sv.id] = 1; out.push((have.length > 1 ? '【' + sv.name + '】\n' : '') + sv.care.trim()); });
+    return out.join('\n');
+  }
+  function careMissingSvcs(a) { return a ? apptItems(a).filter(function (i) { return i.type === 'service' && i.status !== 'cancelled'; }).map(function (i) { return getService(i.serviceId); }).filter(function (sv, ix, arr) { return sv && !(sv.care || '').trim() && arr.indexOf(sv) === ix; }) : []; }
   function copyText(txt, done) {
     function fallback() {
       var ta = document.createElement('textarea'); ta.value = txt; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '-1000px'; document.body.appendChild(ta); ta.select();
@@ -2724,87 +2843,128 @@
   // v3.6.8：每一種訊息要用哪一筆資料
   //   從某一筆預約按「訊息」→ 就用那一筆；從客人頁或回覆客人進來 → 預約確認／提醒／改期／取消用「最近一筆還沒做的預約」，
   //   照護用「最近完成的一次」，尾款用「還有尾款的那次」，回訪用「還沒處理的回訪」。有好幾筆時讓使用者自己選，不猜。
-  var MSG_APPT_K = { confirm: 1, remind: 1, prep: 1, resched: 1, cancel: 1, late: 1 };
+  var MSG_APPT_K = { confirm: 1, remind: 1, prep: 1, resched: 1, cancel: 1, late: 1, closed: 1 };
+  // v3.6.9：每種訊息只用「適合這個用途」的紀錄
+  function msgFit(k, a) {
+    var t = todayStr();
+    if (!a) return false;
+    if (k === 'confirm' || k === 'remind' || k === 'prep' || k === 'closed') return a.status === 'booked' && a.date >= t;
+    if (k === 'late') return a.status === 'booked' && a.date === t;
+    if (k === 'resched') return a.status === 'booked' && a.date >= t && reschedCount(a) > 0;
+    if (k === 'cancel') return a.status === 'cancelled' && a.date >= addDays(t, -7);
+    if (k === 'care') return a.status === 'done';
+    if (k === 'balance') return a.status === 'done' && visitOutstanding(a) > 0;
+    return false;
+  }
+  var MSG_NONE = {
+    confirm: '這位客人目前沒有還沒做的預約，所以不產生這則訊息。', remind: '這位客人目前沒有即將到來的預約。', prep: '這位客人目前沒有即將到來的預約。', closed: '這位客人目前沒有即將到來的預約。',
+    late: '這位客人今天沒有還沒完成的預約。', resched: '這位客人沒有已經改期的預約。請先在那筆預約按「改期／取消」改好日期，再傳改期通知。',
+    cancel: '這位客人最近沒有被取消的預約。請先在那筆預約按「改期／取消」取消，再傳取消通知。', care: '這位客人還沒有完成的服務紀錄。', balance: '這位客人目前沒有尾款。'
+  };
   function msgApptLabel(a) { return dtText(a.date, a.time) + '・' + (itemsLabel(apptItems(a).filter(function (i) { return i.status !== 'cancelled' && i.type !== 'pkgbuy'; })) || '未填服務'); }
   function msgCands(cid, k) {
     if (!cid) return [];
-    var t = todayStr(), all = custAppts(cid), asc = function (a, b) { return (a.date + (a.time || '')) < (b.date + (b.time || '')) ? -1 : 1; };
-    if (MSG_APPT_K[k]) return all.filter(function (a) { return a.status === 'booked' && a.date >= t; }).sort(asc);
-    if (k === 'care') return all.filter(function (a) { return a.status === 'done'; }).sort(asc).reverse().slice(0, 4);
-    if (k === 'balance') return all.filter(function (a) { return a.status === 'done' && visitOutstanding(a) > 0; }).sort(asc);
-    return [];
+    var key = function (a) { return a.date + (a.time || ''); }, all = custAppts(cid).filter(function (a) { return msgFit(k, a); });
+    all.sort(function (a, b) { return key(a) < key(b) ? -1 : 1; });
+    if (k === 'care') all.reverse();
+    return all.slice(0, 6);
   }
   function msgResolve(tc) {
-    var ctx = tc.ctx, k = tc.key, e = Object.assign({}, ctx), info = { list: [], sel: '', kind: '', none: '' };
+    var ctx = tc.ctx, k = tc.key, e = Object.assign({}, ctx), info = { list: [], sel: '', kind: '', none: '', needPick: false, block: false };
     var a0 = ctx.apptId ? getAppt(ctx.apptId) : null;
     e.cid = ctx.cid || (a0 ? a0.customerId : '') || tc.cid || '';
+    e.once = tc.once || {};
     tc.pick = tc.pick || {};
     if (MSG_APPT_K[k] || k === 'care' || k === 'balance') {
-      if (a0) return { e: e, info: info }; // 從某一筆預約進來：就用那一筆
+      delete e.apptId;
+      if (!e.cid) { info.none = '先選要傳給哪位客人。'; info.block = true; return { e: e, info: info }; }
+      if (a0 && msgFit(k, a0) && !tc.pick[k]) { e.apptId = a0.id; info.list = [{ id: a0.id, t: msgApptLabel(a0) }]; info.sel = a0.id; return { e: e, info: info }; }
       var cs = msgCands(e.cid, k); info.kind = 'appt';
       info.list = cs.map(function (a) { return { id: a.id, t: msgApptLabel(a) }; });
-      var sel = cs.find(function (a) { return a.id === tc.pick[k]; }) || cs[0];
+      var sel = cs.find(function (a) { return a.id === tc.pick[k]; }) || (cs.length === 1 ? cs[0] : null);
       if (sel) { e.apptId = sel.id; info.sel = sel.id; }
-      else if (e.cid) info.none = k === 'care' ? '這位客人還沒有完成的服務紀錄。' : (k === 'balance' ? '這位客人目前沒有尾款。' : '這位客人目前沒有還沒做的預約。');
+      else if (cs.length > 1) { info.needPick = true; info.block = true; }
+      else { info.none = MSG_NONE[k]; info.block = true; }
       return { e: e, info: info };
     }
     if (k === 'follow') {
       if (ctx.followKey) return { e: e, info: info };
-      var c = getCust(e.cid); if (!c) return { e: e, info: info };
+      var c = getCust(e.cid); if (!c) { info.none = '先選要傳給哪位客人。'; info.block = true; return { e: e, info: info }; }
       info.kind = 'follow';
       var fl = followList(c).filter(followOpen);
       info.list = fl.map(function (f) { return { id: f.key, t: f.label.replace(/ ?回訪$/, '') + '・' + dtText(f.date) }; });
-      var f = fl.find(function (x) { return x.key === tc.pick.follow; }) || fl[0];
+      var f = fl.find(function (x) { return x.key === tc.pick.follow; }) || (fl.length === 1 ? fl[0] : null);
       if (f) { e.followKey = f.key; e.followLabel = f.label.replace(/ ?回訪$/, ''); e.followDate = f.date; info.sel = f.key; }
+      else if (fl.length > 1) { info.needPick = true; info.block = true; }
       else {
         var ld = lastDoneOf(e.cid), na = nextApptOf(e.cid);
-        if (ld) { var its = apptItems(ld).filter(function (i) { return i.type === 'service' && i.status !== 'cancelled'; }); e.followLabel = itemsLabel(its); var days = 0; its.forEach(function (i) { var sv = getService(i.serviceId); if (sv && sv.revisitDays > 0 && (!days || sv.revisitDays < days)) days = sv.revisitDays; }); if (days) e.followDate = addDays(ld.date, days); }
-        info.none = na ? '這位客人已經約好 ' + dtText(na.date, na.time) + '，通常不需要回訪訊息。' : (ld ? '' : '這位客人還沒有服務紀錄，回訪的服務要自己補。');
+        if (ld && tc.pick.followLast) { var its = apptItems(ld).filter(function (i) { return i.type === 'service' && i.status !== 'cancelled'; }); e.followLabel = itemsLabel(its); var days = 0; its.forEach(function (i) { var sv = getService(i.serviceId); if (sv && sv.revisitDays > 0 && (!days || sv.revisitDays < days)) days = sv.revisitDays; }); if (days) e.followDate = addDays(ld.date, days); }
+        else { info.block = true; info.none = na ? '這位客人已經約好 ' + dtText(na.date, na.time) + '，沒有待處理的回訪。' : '這位客人沒有待處理的回訪。'; info.followLast = !!ld && !na; }
       }
       return { e: e, info: info };
     }
     if (k === 'intro' && !(ctx.svcIds && ctx.svcIds.length)) {
-      var ra = nextApptOf(e.cid) || lastDoneOf(e.cid);
-      if (ra) e.svcIds = apptItems(ra).filter(function (i) { return i.type === 'service' && i.serviceId && i.status !== 'cancelled'; }).map(function (i) { return i.serviceId; });
+      var ra = e.cid ? (nextApptOf(e.cid) || lastDoneOf(e.cid)) : null;
+      if (ra && !tc.pick.svc) e.svcIds = apptItems(ra).filter(function (i) { return i.type === 'service' && i.serviceId && i.status !== 'cancelled'; }).map(function (i) { return i.serviceId; });
       if (!(e.svcIds && e.svcIds.length)) {
         info.kind = 'svc';
         info.list = S().services.filter(function (x) { return x.active !== false && !x.archived; }).slice(0, 12).map(function (x) { return { id: x.id, t: x.name }; });
-        if (tc.pick.svc && getService(tc.pick.svc)) { e.svcIds = [tc.pick.svc]; info.sel = tc.pick.svc; }
+        if (tc.pick.svc && getService(tc.pick.svc)) { e.svcIds = [tc.pick.svc]; info.sel = tc.pick.svc; } else { info.needPick = true; info.block = true; }
       }
     }
-    if ((k === 'slots' || k === 'closed') && !(ctx.svcIds && ctx.svcIds.length) && e.cid) { var rb = nextApptOf(e.cid); if (rb) e.apptId = rb.id; }
     return { e: e, info: info };
   }
   function renderMsg() {
     var tc = toolCtx; if (!tc || tc.type !== 'msg') return;
     document.querySelectorAll('#msgKeys [data-msgk]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-msgk') === tc.key); });
     var rs = msgResolve(tc), info = rs.info; tc.eff = rs.e;
-    var r = fillMsg(msgTpl(tc.key), msgVars(rs.e));
-    $('msgText').value = r.text; tc.miss = r.miss;
+    var r = info.block ? { text: '', miss: [] } : fillMsg(msgTpl(tc.key), msgVars(rs.e), MSG_REQ[tc.key] || []);
+    $('msgText').value = r.text; $('msgText').disabled = !!info.block; tc.miss = r.miss;
     var h = '';
-    if (!rs.e.cid && ops.customers.length && ['intro', 'faq', 'slots', 'closed'].indexOf(tc.key) < 0) {
-      h += '<label for="msgCust" style="margin-top:4px">傳給哪位客人？</label><select id="msgCust"><option value="">先不選</option>' + ops.customers.slice().sort(function (a, b) { return (b.updated || 0) - (a.updated || 0); }).map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>'; }).join('') + '</select>';
+    var cA = rs.e.cid ? getCust(rs.e.cid) : null;
+    if (cA && cA.demo) h += '<div class="warn" style="display:block;margin:6px 0">這是示範資料裡的假客人，訊息只是範例，請不要傳給真正的客人。</div>';
+    if (!rs.e.cid && ops.customers.length && ['intro', 'faq', 'slots'].indexOf(tc.key) < 0) {
+      h += '<label for="msgCust" style="margin-top:4px">傳給哪位客人？</label><select id="msgCust"><option value="">請選擇</option>' + ops.customers.slice().sort(function (a, b) { return (b.updated || 0) - (a.updated || 0); }).map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>'; }).join('') + '</select>';
     }
     if (info.list.length > 1 || (info.kind === 'svc' && info.list.length)) {
-      h += '<div class="meta" style="margin-top:6px">' + (info.kind === 'follow' ? '要提哪一個回訪？' : (info.kind === 'svc' ? '要介紹哪一項服務？' : '這則訊息用哪一筆？')) + '</div><div class="chips">' + info.list.map(function (x) { return '<button type="button" data-msgpick="' + esc(x.id) + '" class="' + (x.id === info.sel ? 'on' : '') + '" aria-pressed="' + (x.id === info.sel) + '">' + esc(x.t) + '</button>'; }).join('') + '</div>';
-    } else if (info.list.length === 1) h += '<div class="meta" style="margin-top:6px">已帶入：' + esc(info.list[0].t) + '</div>';
-    if (info.none) h += '<div class="meta" style="margin-top:6px">' + esc(info.none) + (MSG_APPT_K[tc.key] && rs.e.cid ? ' <button type="button" class="linkbtn" data-msgnewappt="' + esc(rs.e.cid) + '">＋ 新增預約</button>' : '') + '</div>';
-    var STF = { '地址': ['address', '地址與到店方式'], '工作室': ['name', '工作室名稱'], '注意事項': ['rules', '預約前注意事項'], '照護說明': ['care', '服務後照護說明'] };
-    var stMiss = r.miss.filter(function (k) { return STF[k]; }), other = r.miss.filter(function (k) { return !STF[k]; });
-    if (other.length) h += '<div class="ask-box" style="margin:8px 0">還缺：' + esc(other.join('、')) + '。訊息裡標【請補】的地方，傳之前改掉就好。</div>';
-    if (stMiss.length) h += '<div class="ask-box" style="margin:8px 0">' + stMiss.map(function (k) { var f = STF[k]; return '<label for="msgSt_' + f[0] + '" style="margin-top:0">' + esc(f[1]) + ' <span class="opt">（填一次，之後每則訊息自動帶入）</span></label>' + (f[0] === 'name' ? '<input type="text" maxlength="40"' : '<textarea maxlength="' + (f[0] === 'address' ? 300 : 500) + '" style="min-height:60px"') + ' id="msgSt_' + f[0] + '" data-msgst="' + f[0] + '">' + (f[0] === 'name' ? '' : '</textarea>'); }).join('') + '<div class="tb" style="margin-top:6px"><button type="button" class="btn-sm main" id="msgStSave">存起來並帶入訊息</button></div></div>';
+      h += '<div class="meta" style="margin-top:6px">' + (info.kind === 'follow' ? '要提哪一個回訪？' : (info.kind === 'svc' ? '要介紹哪一項服務？' : '這則訊息用哪一筆？')) + (info.needPick ? '<b>（請先選一個）</b>' : '') + '</div><div class="chips">' + info.list.map(function (x) { return '<button type="button" data-msgpick="' + esc(x.id) + '" class="' + (x.id === info.sel ? 'on' : '') + '" aria-pressed="' + (x.id === info.sel) + '">' + esc(x.t) + '</button>'; }).join('') + '</div>';
+    } else if (info.list.length === 1) h += '<div class="meta" style="margin-top:6px">用的是：' + esc(info.list[0].t) + '</div>';
+    if (info.none) h += '<div class="ask-box" style="margin:6px 0">' + esc(info.none) + (MSG_APPT_K[tc.key] && rs.e.cid && tc.key !== 'resched' && tc.key !== 'cancel' && tc.key !== 'late' ? ' <button type="button" class="linkbtn" data-msgnewappt="' + esc(rs.e.cid) + '">＋ 新增預約</button>' : '') + (info.followLast ? ' <button type="button" class="linkbtn" data-msgfollast="1">用上次的服務寫回訪訊息</button>' : '') + '</div>';
+    // 缺少的必要資料：直接在這裡補，分清楚「只用這次」和「存起來下次用」
+    var STF = { '地址': ['address', '地址與到店方式'], '工作室': ['name', '工作室名稱'], '注意事項': ['rules', '所有客人都適用的預約規則'] };
+    if (r.miss.indexOf('照護說明') >= 0) {
+      var ms = careMissingSvcs(rs.e.apptId ? getAppt(rs.e.apptId) : null), gc = ((extra.settings.studio || {}).care || '').trim();
+      h += '<div class="ask-box" style="margin:8px 0"><b>這次服務還沒有照護說明。</b>系統不會自己寫，也不會套用其他服務的內容。' + (ms.length ? ms.map(function (sv) { return '<label for="msgCare_' + esc(sv.id) + '">「' + esc(sv.name) + '」的服務後照護</label><textarea id="msgCare_' + esc(sv.id) + '" data-msgcare="' + esc(sv.id) + '" maxlength="800" style="min-height:70px" placeholder="可以直接貼上你平常傳的照護說明"></textarea>'; }).join('') : '<label for="msgCare_once">這次的照護說明</label><textarea id="msgCare_once" data-msgcare="" maxlength="800" style="min-height:70px"></textarea>') +
+        (gc ? '<div class="tb" style="margin-top:4px"><button type="button" class="linkbtn" data-msgcaregen="1">帶入我寫的通用照護說明（確認適用再用）</button></div>' : '') +
+        '<div class="tb" style="margin-top:6px"><button type="button" class="btn-sm" data-msgcareonce="1">只用這次</button>' + (ms.length ? '<button type="button" class="btn-sm main" data-msgcaresave="1">存起來，下次自動帶入</button>' : '') + '</div></div>';
+    }
+    var stMiss = r.miss.filter(function (k) { return STF[k]; }), other = r.miss.filter(function (k) { return !STF[k] && k !== '照護說明'; });
+    if (other.length) h += '<div class="ask-box" style="margin:8px 0">還缺：' + esc(other.join('、')) + '。請在下面的訊息裡把【請補】改成正確內容，改好才能複製。</div>';
+    if (stMiss.length) h += '<div class="ask-box" style="margin:8px 0">' + stMiss.map(function (k) { var f = STF[k]; return '<label for="msgSt_' + f[0] + '" style="margin-top:0">' + esc(f[1]) + ' <span class="opt">（填一次，之後每則訊息自動帶入）</span></label>' + (f[0] === 'name' ? '<input type="text" maxlength="40"' : '<textarea maxlength="500" style="min-height:60px"') + ' id="msgSt_' + f[0] + '" data-msgst="' + f[0] + '">' + (f[0] === 'name' ? '' : '</textarea>'); }).join('') + '<div class="tb" style="margin-top:6px"><button type="button" class="btn-sm main" id="msgStSave">存起來並帶入訊息</button></div></div>';
     $('msgMiss').innerHTML = h;
     $('msgAfter').innerHTML = '';
+    msgCopyState();
+  }
+  function msgCopyState() {
+    var b = $('msgCopy'), t = $('msgText'); if (!b || !t) return;
+    var bad = !t.value.trim() || /【請補：/.test(t.value);
+    b.disabled = bad; b.textContent = bad ? (t.value.trim() ? '還有【請補】，改好才能複製' : '📋 複製訊息') : '📋 複製訊息';
   }
   function msgAfterCopy(ok) {
     var tc = toolCtx, ex = tc.eff || tc.ctx, cN = getCust(ex.cid || (ex.apptId && getAppt(ex.apptId) ? getAppt(ex.apptId).customerId : ''));
-    var h = ok ? '<div class="next-box"><div class="nb-t">✅ 訊息已複製（還沒傳出去）</div><div class="nb-s">下一步：</div><ol><li>打開 LINE</li><li>找到' + (cN ? '「' + esc(cN.name) + '」' : '這位客人') + '的聊天</li><li>在輸入框長按 →「貼上」→ 送出</li></ol>' +
-      '<a class="btn-save dark nb-go" href="https://line.me/R/nv/chat" target="_blank" rel="noopener">👉 打開 LINE</a><div class="meta" style="margin-top:6px">用電腦的話，直接切到 LINE 視窗貼上就好。</div>' +
-      '<div class="tb" style="margin-top:8px"><button type="button" class="btn-sm" id="msgAgain">再傳一則</button><button type="button" class="btn-sm" id="msgFinish">完成</button></div>' : '<div class="warn" style="display:block">這個瀏覽器不允許自動複製，請長按上面的文字自己複製。';
+    var pref = G().lineApp === 'oa' ? 'oa' : 'line';
+    var L = { line: ['開啟 LINE', 'https://line.me/R/nv/chat'], oa: ['開啟 LINE 官方帳號', 'https://manager.line.biz/'] };
+    var btn = function (k, main) { return '<a class="' + (main ? 'btn-save dark nb-go' : 'btn-sm') + '" data-lineapp="' + k + '" href="' + L[k][1] + '" target="_blank" rel="noopener noreferrer">' + L[k][0] + '</a>'; };
+    var h = ok ? '<div class="next-box"><div class="nb-t">✅ 訊息已複製</div><div class="nb-s">開啟聊天視窗，貼上後自行傳送。</div>' + (cN && cN.demo ? '<div class="meta" style="color:#8a4b2f">示範資料的假客人，請不要真的傳出去。</div>' : '') +
+      btn(pref, true) + '<div class="tb" style="margin-top:6px">' + btn(pref === 'line' ? 'oa' : 'line', false) + '<button type="button" class="btn-sm" id="msgAgain">再傳一則</button><button type="button" class="btn-sm" id="msgFinish">完成</button></div>' : '<div class="warn" style="display:block">這個瀏覽器不允許自動複製，請長按上面的文字自己複製。';
     if (tc.ctx.remindIds) h += '<div class="tb" style="margin-top:6px"><button type="button" class="btn-sm main" data-msgdone="remind">我已經傳了，標記「已提醒」</button></div>';
     if (ex.followKey && tc.key === 'follow') h += '<div class="tb" style="margin-top:6px"><button type="button" class="btn-sm main" data-msgdone="follow">我已經傳了，標記「已聯絡，等客人回覆」</button></div>';
     $('msgAfter').innerHTML = h + '</div>';
   }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-lineapp]'); if (!a) return;
+    var k = a.getAttribute('data-lineapp'); if (G().lineApp !== k) commit(function () { G().lineApp = k; });
+  });
   function slotTool(pre) {
     pre = pre || {};
     toolCtx = { type: 'slot', date: pre.date || todayStr(), days: pre.days || 1, svcIds: pre.svcIds || [], tmpHours: !!pre.tmpHours };
@@ -2940,7 +3100,10 @@
   // svc：這次實際做的服務 { serviceId, name }；單一服務的包堂可以不給。units 依包堂自己的規則帶入
   function redeemRec(p, cid, date, svc, extraF) {
     var s = svc && typeof svc === 'object' ? svc : (svc ? { serviceId: '', name: svc } : pkgOnlySvc(p));
-    return Object.assign({ id: newId(), created: Date.now(), type: 'income', kind: 'pkg_redeem', date: date, amount: 0, pkgId: p.id, pkgName: p.name, serviceName: s ? s.name : '', serviceId: s ? (s.serviceId || '') : '', units: s ? (pkgUnitsFor(p, s) || 1) : 1, customerId: cid || '', customerName: custName(cid) || '', note: '' }, extraF || {});
+    // v3.6.9：記下「當時」的耗材成本和服務時間，之後改服務設定也不會改到過去的統計（新增的選填欄位，舊版讀到會略過）
+    var sv = s ? ((s.serviceId && getService(s.serviceId)) || findByName(S().services, s.name)) : null, snap = {};
+    if (sv) { if (sv.cost != null && sv.cost !== '') snap.snapCost = Number(sv.cost); if (sv.minutes) snap.snapMin = Number(sv.minutes); }
+    return Object.assign({ id: newId(), created: Date.now(), type: 'income', kind: 'pkg_redeem', date: date, amount: 0, pkgId: p.id, pkgName: p.name, serviceName: s ? s.name : '', serviceId: s ? (s.serviceId || '') : '', units: s ? (pkgUnitsFor(p, s) || 1) : 1, customerId: cid || '', customerName: custName(cid) || '', note: '' }, snap, extraF || {});
   }
   var RE = {}, RE_CB = {};
   function reStateFrom(o, isNew) {
@@ -3409,22 +3572,26 @@
   function monthPrefix() { return viewYear + '-' + pad(viewMonth); }
   function isCurrentMonth() { return viewYear === now.getFullYear() && viewMonth === now.getMonth() + 1; }
 
-  function monthStats(prefix) {
+  // v3.6.9：dayLimit（選填）＝只算到每月第幾天，用來和「上個月同一段日子」比較。
+  //   est：有幾筆的成本或時間是用「現在的服務設定」推算（舊紀錄沒有記下當時的數字），報告會標「含估算」。
+  function monthStats(prefix, dayLimit) {
     prefix = prefix || monthPrefix();
     var asOf = prefix + '-31';
-    var st = { cashIn: 0, cashOut: 0, single: 0, redeem: 0, product: 0, other: 0, byPay: {}, incCat: {}, expCat: {}, pkgLeft: 0, prepaid: 0, bySvc: {}, receivable: 0 };
-    function svcAdd(name, val, cost, minutes) {
+    var st = { cashIn: 0, cashOut: 0, single: 0, redeem: 0, product: 0, other: 0, byPay: {}, incCat: {}, expCat: {}, pkgLeft: 0, prepaid: 0, bySvc: {}, receivable: 0, est: 0 };
+    function svcAdd(name, val, cost, minutes, est) {
       name = name || '未指定服務';
-      if (!st.bySvc[name]) st.bySvc[name] = { count: 0, revenue: 0, cost: 0, costN: 0, minutes: 0, minN: 0 };
+      if (!st.bySvc[name]) st.bySvc[name] = { count: 0, revenue: 0, cost: 0, costN: 0, minutes: 0, minN: 0, est: 0 };
       var o = st.bySvc[name];
       o.count++; o.revenue += val;
+      if (est && ((cost != null && cost !== '') || minutes)) { o.est++; st.est++; }
       if (cost != null && cost !== '') { o.cost += Number(cost); o.costN++; }
       if (minutes) { o.minutes += Number(minutes); o.minN++; }
     }
     records.forEach(function (r) {
       if (r.date.slice(0, 7) !== prefix) return;
+      if (dayLimit && +r.date.slice(8, 10) > dayLimit) return;
       if (r.type === 'expense') { st.cashOut += r.amount; st.expCat[r.category || '未分類'] = (st.expCat[r.category || '未分類'] || 0) + r.amount; return; }
-      if (r.kind === 'pkg_redeem') { var v = redeemValue(r), sv0 = (r.serviceId ? getService(r.serviceId) : null) || (r.serviceName ? findByName(S().services, r.serviceName) : null); st.redeem += v; svcAdd(r.serviceName, v, sv0 ? sv0.cost : null, sv0 ? sv0.minutes : null); return; }
+      if (r.kind === 'pkg_redeem') { var v = redeemValue(r), sv0 = (r.serviceId ? getService(r.serviceId) : null) || (r.serviceName ? findByName(S().services, r.serviceName) : null); st.redeem += v; var hasSnap = r.snapCost != null || r.snapMin != null; svcAdd(r.serviceName, v, hasSnap ? r.snapCost : (sv0 ? sv0.cost : null), hasSnap ? r.snapMin : (sv0 ? sv0.minutes : null), !hasSnap); return; }
       var sign = r.kind === 'refund' ? -1 : 1;
       st.cashIn += sign * r.amount;
       if (r.payments && r.payments.length) r.payments.forEach(function (p) { var k = p.pay || '未填'; st.byPay[k] = (st.byPay[k] || 0) + sign * p.amount; });
@@ -3437,7 +3604,7 @@
       if (r.kind === 'single' && r.items) r.items.forEach(function (it) {
         if (it.type === 'product') st.product += it.net; else { st.single += it.net; svcAdd(it.name, it.net, it.cost, it.minutes); }
       });
-      else if (r.kind === 'single') { var sv1 = r.serviceId ? getService(r.serviceId) : null; st.single += r.amount; svcAdd(r.serviceName, r.amount, sv1 ? sv1.cost : null, sv1 ? sv1.minutes : null); }
+      else if (r.kind === 'single') { var sv1 = r.serviceId ? getService(r.serviceId) : null; st.single += r.amount; svcAdd(r.serviceName, r.amount, sv1 ? sv1.cost : null, sv1 ? sv1.minutes : null, true); }
       if (r.kind === 'product') st.product += r.amount;
       if (r.kind === 'other') st.other += r.amount;
     });
@@ -3602,27 +3769,60 @@
   var rptMonth = '';
   function monthAdd(pf, n) { var y = +pf.slice(0, 4), m = +pf.slice(5, 7) + n; while (m < 1) { m += 12; y--; } while (m > 12) { m -= 12; y++; } return y + '-' + pad(m); }
   function doneDate(a) { return a.completedDate || a.date; }
-  function rptData(pf) {
-    var st = monthStats(pf), ss = serviceStats(st), first = {};
-    ops.appointments.forEach(function (a) { if (a.status !== 'done') return; var k = a.customerId, d = doneDate(a) + (a.time || ''); if (!first[k] || d < first[k].d) first[k] = { d: d, id: a.id }; });
-    var done = ops.appointments.filter(function (a) { return a.status === 'done' && doneDate(a).slice(0, 7) === pf; });
-    var off = ops.appointments.filter(function (a) { return (a.status === 'cancelled' || a.status === 'noshow') && a.date.slice(0, 7) === pf; });
-    var newC = {}, retC = {}, svcNR = {};
-    done.forEach(function (a) {
-      var isNew = first[a.customerId] && first[a.customerId].id === a.id;
-      (isNew ? newC : retC)[a.customerId] = 1;
-      apptItems(a).forEach(function (i) { if (i.type !== 'service' || i.status === 'cancelled') return; var o = svcNR[i.name] = svcNR[i.name] || { n: 0, r: 0 }; if (isNew) o.n++; else o.r++; });
+  // v3.6.9：客人分類以「人」為單位，同一位客人一個月只算一次：
+  //   新客＝這段期間第一次完成服務；回客＝期間開始前就完成過服務。newBack＝新客在同一段期間又來了。
+  //   人次（done）另外算。取消、沒來不算完成。只看到期間結束（或今天）為止的資料，歷史月份不會用到之後才發生的事。
+  function rptData(pf, dayLimit) {
+    var st = monthStats(pf, dayLimit), ss = serviceStats(st), start = pf + '-01', end = pf + '-' + pad(dayLimit || new Date(+pf.slice(0, 4), +pf.slice(5, 7), 0).getDate()), today = todayStr();
+    if (end > today) end = today;
+    var inP = function (d) { return d >= start && d <= end; };
+    var doneAll = ops.appointments.filter(function (a) { return a.status === 'done' && doneDate(a) <= end; });
+    var done = doneAll.filter(function (a) { return inP(doneDate(a)); });
+    var off = ops.appointments.filter(function (a) { return (a.status === 'cancelled' || a.status === 'noshow') && inP(a.date); });
+    var before = {}, visits = {};
+    doneAll.forEach(function (a) { if (doneDate(a) < start) before[a.customerId] = 1; });
+    done.slice().sort(function (a, b) { return (doneDate(a) + (a.time || '')).localeCompare(doneDate(b) + (b.time || '')); }).forEach(function (a) { (visits[a.customerId] = visits[a.customerId] || []).push(a); });
+    var newN = 0, retN = 0, newBack = 0, svcNR = {};
+    Object.keys(visits).forEach(function (cid) {
+      var isNew = !before[cid] && !!cid; if (isNew) { newN++; if (visits[cid].length > 1) newBack++; } else retN++;
+      visits[cid].forEach(function (a, i) {
+        // 每項服務：新客的「第一次」算新客入口；其他都算回來做
+        apptItems(a).forEach(function (it) { if (it.type !== 'service' || it.status === 'cancelled') return; var o = svcNR[it.name] = svcNR[it.name] || { n: 0, r: 0 }; if (isNew && i === 0) o.n++; else o.r++; });
+      });
     });
-    var asked = ops.customers.filter(function (c) { return c.created && localDate(c.created).slice(0, 7) === pf; });
-    var conv = asked.filter(function (c) { return ops.appointments.some(function (a) { return a.customerId === c.id && a.status !== 'cancelled'; }); });
-    return { pf: pf, st: st, ss: ss, done: done.length, off: off.length, newN: Object.keys(newC).length, retN: Object.keys(retC).length, svcNR: svcNR, asked: asked.length, conv: conv.length, svcIncome: st.single + st.redeem, net: st.cashIn - st.cashOut };
+    // 新增的客人：期間內建立；只算到期間結束為止「真的來完成過服務」的（預約了還沒來、沒來、取消都不算）
+    var asked = ops.customers.filter(function (c) { return c.created && inP(localDate(c.created)); });
+    var conv = asked.filter(function (c) { return doneAll.some(function (a) { return a.customerId === c.id && doneDate(a) >= localDate(c.created); }); });
+    return { pf: pf, end: end, st: st, ss: ss, done: done.length, off: off.length, cust: Object.keys(visits).length, newN: newN, retN: retN, newBack: newBack, svcNR: svcNR, asked: asked.length, conv: conv.length, svcIncome: st.single + st.redeem, net: st.cashIn - st.cashOut };
+  }
+  // v3.6.9：③ 白話結論。資料夠才說，不夠就不說；不以收入或價格單獨判斷「最好」
+  function rptTakeaways(d) {
+    var L = [], tot = d.ss.reduce(function (a, x) { return a + x.revenue; }, 0), sv = function (n) { return findByName(S().services, n); };
+    var act = function (n, kind) { var o = sv(n); if (!o) return ''; return kind === 'post' ? '<button type="button" class="btn-sm" data-rptpost="' + esc(o.id) + '">✍️ 用「' + esc(n) + '」想發文題目</button>' : '<button type="button" class="btn-sm" data-rptslot="' + esc(o.id) + '">🔍 查「' + esc(n) + '」的空檔</button>'; };
+    if (d.done >= 5 && tot > 0) {
+      var top = d.ss[0], sh = Math.round(top.revenue / tot * 100);
+      if (sh >= 40 && d.ss.length > 1) L.push(['主要收入來源', '完成服務收入中，約 ' + sh + '% 來自「' + top.name + '」（' + top.count + ' 次）。', '']);
+      var hv = d.ss.filter(function (x) { return x.hourly != null && x.count >= 3; }).sort(function (a, b) { return b.hourly - a.hourly; });
+      if (hv.length >= 2 && hv[0].hourly > hv[1].hourly * 1.15) L.push(['時間價值較高', '以服務時間算，「' + hv[0].name + '」每小時約 ' + money(Math.round(hv[0].hourly)) + '，比「' + hv[1].name + '」的 ' + money(Math.round(hv[1].hourly)) + ' 高。' + ((d.st.bySvc[hv[0].name] || {}).est ? '（含估算）' : '') + '還沒扣準備時間和其他成本。', act(hv[0].name, 'slot')]);
+      var nr = Object.keys(d.svcNR).map(function (k) { return { name: k, n: d.svcNR[k].n, r: d.svcNR[k].r }; });
+      var ent = nr.filter(function (x) { return x.n >= 2; }).sort(function (a, b) { return b.n - a.n; })[0];
+      if (ent && d.newN >= 3) L.push(['新客常從這裡開始', '第一次來的 ' + d.newN + ' 位客人中，有 ' + ent.n + ' 位第一次做的是「' + ent.name + '」。', act(ent.name, 'post')]);
+      var ret = nr.filter(function (x) { return x.r >= 3; }).sort(function (a, b) { return b.r - a.r; })[0];
+      if (ret) L.push(['客人會回來做', '「' + ret.name + '」這段期間有 ' + ret.r + ' 次是之前來過的客人做的。', '']);
+    }
+    var h = '<h3 class="rpt-h">③ 從這段期間看得出什麼</h3>';
+    if (!L.length) return h + '<div class="meta">' + (d.done < 5 ? '完成的服務還不到 5 次，先不下結論，避免把偶然當成趨勢。' : '這段期間沒有特別明顯的差異，先不下結論。') + '</div>';
+    return h + L.map(function (x) { return '<div class="rpt-tk"><b>' + esc(x[0]) + '</b><div>' + esc(x[1]) + '</div>' + (x[2] ? '<div class="tb no-print" style="margin-top:4px">' + x[2] + '</div>' : '') + '</div>'; }).join('') + '<div class="meta">只根據有記錄的資料整理，不代表原因。可以試試看，下個月再回來對照。</div>';
   }
   function localDate(ts) { var d = new Date(ts); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
-  function chg(cur, prev, isMoney) {
-    if (!prev && !cur) return '';
-    if (!prev) return '上個月沒有紀錄';
-    var d = cur - prev; if (!d) return '和上個月一樣';
-    return '比上個月' + (d > 0 ? '多 ' : '少 ') + (isMoney ? money(Math.abs(d)) : Math.abs(d)) + (Math.abs(prev) > 0 ? '（' + (d > 0 ? '+' : '−') + Math.round(Math.abs(d) / Math.abs(prev) * 100) + '%）' : '');
+  // v3.6.9：lbl＝比較的對象（例如「上個月同期（1–3 日）」）；prevHas＝比較期間有沒有任何紀錄。
+  //   沒有紀錄 ≠ 0 元：比較期間沒紀錄就不比；比較基準是 0 就不算百分比。
+  function chg(cur, prev, isMoney, lbl, prevHas) {
+    lbl = lbl || '上個月';
+    if (prevHas === false) return lbl + '沒有紀錄，無法比較';
+    if (!prev && !cur) return '和' + lbl + '一樣';
+    var d = cur - prev; if (!d) return '和' + lbl + '一樣';
+    return '比' + lbl + (d > 0 ? '多 ' : '少 ') + (isMoney ? money(Math.abs(d)) : Math.abs(d)) + (prev > 0 ? '（' + (d > 0 ? '+' : '−') + Math.round(Math.abs(d) / prev * 100) + '%）' : '');
   }
   function trendSvg(rows) {
     var W = 320, H = 150, L = 8, R = 8, T = 18, B = 26, mx = 1;
@@ -3638,27 +3838,37 @@
   function renderReport() {
     if (!$('rptBody')) return;
     if (!rptMonth) rptMonth = todayStr().slice(0, 7);
-    var pf = rptMonth, d = rptData(pf), p = rptData(monthAdd(pf, -1)), y = +pf.slice(0, 4), m = +pf.slice(5, 7);
+    var pf = rptMonth, tdy = todayStr(), cur = pf === tdy.slice(0, 7), future = pf > tdy.slice(0, 7), dn = +tdy.slice(8, 10);
+    // 本月還沒過完：和「上個月的同一段日子」比；過去的月份：和上個月整個月比
+    var pPf = monthAdd(pf, -1), d = rptData(pf), p = rptData(pPf, cur ? dn : 0), y = +pf.slice(0, 4), m = +pf.slice(5, 7);
+    var cmpLbl = cur ? '上個月同期（' + (+pPf.slice(5)) + '/1–' + (+pPf.slice(5)) + '/' + dn + '）' : '上個月（' + (+pPf.slice(5)) + ' 月）';
+    var pHas = !!(p.done || p.off || p.st.cashIn || p.st.cashOut || records.some(function (r) { return r.date.slice(0, 7) === pPf && (!cur || +r.date.slice(8, 10) <= dn); }));
+    var period = y + ' 年 ' + m + ' 月' + (cur ? '（1–' + dn + ' 日，月份還沒結束）' : '');
     $('rptMonthLbl').textContent = y + ' 年 ' + m + ' 月';
-    $('rptPrintHead').innerHTML = '<p>期間：' + y + ' 年 ' + m + ' 月　製作日期：' + todayStr() + '　（Judy Notes 經營報告，不含客人個資）</p>';
-    var empty = !d.done && !d.st.cashIn && !d.st.cashOut && !d.off;
+    $('rptPrintHead').innerHTML = '<p>期間：' + period + '　製作日期：' + tdy + '　（Judy Notes 經營報告，不含客人個資）</p>';
+    // 歷史月份不混入「現在可以試什麼」（畫面和列印都一樣）
+    $('rptNow').style.display = cur ? '' : 'none'; $('rptPast').style.display = cur || future ? 'none' : '';
+    if (future) { $('rptBody').innerHTML = '<div class="info-box">' + y + ' 年 ' + m + ' 月還沒到，沒有可以整理的紀錄。<div class="tb" style="margin-top:6px"><button type="button" class="btn-sm main" data-rptgo="' + tdy.slice(0, 7) + '">回到本月</button></div></div>'; return; }
+    var empty = !d.done && !d.st.cashIn && !d.st.cashOut && !d.off && !records.some(function (r) { return r.date.slice(0, 7) === pf; });
     var trendRows = []; for (var i = 5; i >= 0; i--) { var q = monthStats(monthAdd(pf, -i)); trendRows.push({ pf: monthAdd(pf, -i), inc: q.cashIn, out: q.cashOut }); }
     var hasTrend = trendRows.some(function (r) { return r.inc || r.out; });
-    var h = '<h3 class="rpt-h" style="border:0;padding-top:0;margin-top:10px">① 這個月整體狀況</h3>';
+    var h = '<h3 class="rpt-h" style="border:0;padding-top:0;margin-top:10px">① 整體狀況</h3><div class="meta">期間：' + esc(period) + (pHas ? '　比較對象：' + esc(cmpLbl) : '') + '</div>';
     if (empty) {
       var lastPf = ''; for (var j = trendRows.length - 2; j >= 0; j--) if (trendRows[j].inc || trendRows[j].out) { lastPf = trendRows[j].pf; break; }
-      h += '<div class="info-box">這個月還沒有收支或完成的服務紀錄，所以還不能整理。' + (hasTrend ? '下面是前幾個月的狀況。' : '') + '<div class="tb" style="margin-top:6px">' + (lastPf ? '<button type="button" class="btn-sm main" data-rptgo="' + lastPf + '">看 ' + (+lastPf.slice(5)) + ' 月的報告</button>' : '') + '<button type="button" class="btn-sm" data-quick="money">記一筆收支</button><button type="button" class="btn-sm" data-quick="appt">記一筆預約</button></div></div>';
+      h += '<div class="info-box">' + (cur ? '這個月' : m + ' 月') + '沒有收支或完成服務的紀錄（不是收入 0 元，是沒有記錄），所以還不能整理。' + (hasTrend ? '下面是前幾個月的狀況。' : '') + '<div class="tb" style="margin-top:6px">' + (lastPf ? '<button type="button" class="btn-sm main" data-rptgo="' + lastPf + '">看 ' + (+lastPf.slice(5)) + ' 月的報告</button>' : '') + '<button type="button" class="btn-sm" data-quick="money">記一筆收支</button><button type="button" class="btn-sm" data-quick="appt">記一筆預約</button></div></div>';
     } else {
       h += '<div class="rpt-kpi">' +
-        '<div><span>收到的錢</span><b>' + money(d.st.cashIn) + '</b><small>' + esc(chg(d.st.cashIn, p.st.cashIn, true)) + '</small></div>' +
-        '<div><span>記錄的支出</span><b>' + money(d.st.cashOut) + '</b><small>' + esc(chg(d.st.cashOut, p.st.cashOut, true)) + '</small></div>' +
+        '<div><span>收到的錢</span><b>' + money(d.st.cashIn) + '</b><small>' + esc(chg(d.st.cashIn, p.st.cashIn, true, cmpLbl, pHas)) + '</small></div>' +
+        '<div><span>記錄的支出</span><b>' + money(d.st.cashOut) + '</b><small>' + esc(chg(d.st.cashOut, p.st.cashOut, true, cmpLbl, pHas)) + '</small></div>' +
         '<div><span>收支相減</span><b>' + (d.net < 0 ? '−' : '') + money(Math.abs(d.net)) + '</b><small>不是淨利，見下方說明</small></div>' +
-        '<div><span>完成的服務</span><b>' + d.done + ' 次</b><small>' + esc(chg(d.done, p.done)) + (d.off ? '；另有取消／沒來 ' + d.off + ' 筆（不算在內）' : '') + '</small></div></div>';
+        '<div><span>完成的服務</span><b>' + d.done + ' 次</b><small>' + esc(chg(d.done, p.done, false, cmpLbl, pHas)) + (d.off ? '；另有取消／沒來 ' + d.off + ' 筆（不算在內）' : '') + '</small></div></div>';
       if (d.newN + d.retN) {
         var tn = d.newN + d.retN, pn = Math.round(d.newN / tn * 100);
-        h += '<h4>來的客人：新客 ' + d.newN + ' 位、回客 ' + d.retN + ' 位</h4><div class="rpt-split" role="img" aria-label="新客 ' + d.newN + ' 位，回客 ' + d.retN + ' 位">' + (d.newN ? '<span class="s-new" style="width:' + pn + '%">新客 ' + d.newN + '</span>' : '') + (d.retN ? '<span class="s-ret" style="width:' + (100 - pn) + '%">回客 ' + d.retN + '</span>' : '') + '</div>';
+        h += '<h4>來的客人 ' + d.cust + ' 位（共 ' + d.done + ' 人次）：第一次來 ' + d.newN + ' 位、之前來過 ' + d.retN + ' 位</h4>' + (d.newBack ? '<div class="meta">第一次來的客人中，有 ' + d.newBack + ' 位在同一個月又來了。</div>' : '') + '<div class="rpt-split" role="img" aria-label="第一次來 ' + d.newN + ' 位，之前來過 ' + d.retN + ' 位">' + (d.newN ? '<span class="s-new" style="width:' + pn + '%">第一次 ' + d.newN + '</span>' : '') + (d.retN ? '<span class="s-ret" style="width:' + (100 - pn) + '%">來過 ' + d.retN + '</span>' : '') + '</div>';
       }
-      if (d.asked) h += '<div class="meta">這個月新增的客人 ' + d.asked + ' 位，其中 ' + d.conv + ' 位已經有預約或來過（' + Math.round(d.conv / d.asked * 100) + '%）。</div>';
+      // 只算「真的來完成服務」；預約了還沒來、沒來、取消都不算。人數太少不算百分比
+      if (d.asked) h += '<div class="meta">這段期間新增的客人 ' + d.asked + ' 位，到 ' + md(d.end) + ' 為止有 ' + d.conv + ' 位來完成過服務' + (d.asked >= 5 ? '（' + Math.round(d.conv / d.asked * 100) + '%）' : '（人數還少，先不算比例）') + '。</div>';
+      if (d.st.est) h += '<div class="meta">※ 有 ' + d.st.est + ' 筆舊紀錄沒有記下當時的耗材成本或服務時間，用現在的服務設定估算，標示「含估算」。</div>';
     }
     if (hasTrend) h += '<h4>近 6 個月</h4>' + trendSvg(trendRows);
     // ② 服務價值
@@ -3669,21 +3879,23 @@
       h += '<div class="meta">完成服務收入佔比（含包堂扣堂的服務價值；不是這個月收到的錢）：</div>' + barRows(d.ss.slice(0, 6).map(function (x) { return { name: x.name, v: x.revenue, sub: Math.round(x.revenue / tot * 100) + '%・' + x.count + ' 次' }; }), mx);
       h += '<div class="rpt-scroll"><table class="rpt-tbl"><thead><tr><th>服務</th><th>次數</th><th>完成服務收入</th><th>每小時</th><th>扣耗材後<br>每小時</th><th>新／回</th></tr></thead><tbody>' + d.ss.map(function (x) {
         var o = d.st.bySvc[x.name], hrs = o && o.minN === o.count && o.minutes > 0 ? o.minutes / 60 : 0, nr = d.svcNR[x.name];
-        return '<tr><td>' + esc(x.name) + '</td><td>' + x.count + '</td><td>' + money(x.revenue) + '</td><td>' + (x.hourly != null ? money(Math.round(x.hourly)) : '<span class="meta">未填時間</span>') + '</td><td>' + (x.net != null && hrs ? money(Math.round(x.net / hrs)) : '<span class="meta">' + (hrs ? '未填耗材' : '—') + '</span>') + '</td><td>' + (nr ? nr.n + '／' + nr.r : '—') + '</td></tr>';
+        return '<tr><td>' + esc(x.name) + (o && o.est ? ' *' : '') + '</td><td>' + x.count + '</td><td>' + money(x.revenue) + '</td><td>' + (x.hourly != null ? money(Math.round(x.hourly)) : '<span class="meta">未填時間</span>') + '</td><td>' + (x.net != null && hrs ? money(Math.round(x.net / hrs)) : '<span class="meta">' + (hrs ? '未填耗材' : '—') + '</span>') + '</td><td>' + (nr ? nr.n + '／' + nr.r : '—') + '</td></tr>';
       }).join('') + '</tbody></table></div>';
-      h += '<p class="note">收入高或價格高，不代表最划算。每小時只用服務時間計算（不含準備、整理）；扣耗材後也還沒扣租金、設備和你自己的時間，<b>不是真正的利潤</b>。次數少（例如 1～2 次）時，數字容易是偶然。</p>';
+      h += '<p class="note">收入高或價格高，不代表最划算。每小時只用服務時間計算（不含準備、整理）；扣耗材後也還沒扣租金、設備和你自己的時間，<b>不是真正的利潤</b>。次數少（例如 1～2 次）時，數字容易是偶然。' + (d.st.est ? '標 * 的服務含估算。' : '') + '</p>';
+      h += rptTakeaways(d);
     }
     h += '<details class="adv"><summary>這些數字怎麼算</summary><ul class="note" style="margin:6px 0 0;padding-left:1.2em">' +
       '<li><b>收到的錢</b>：這個月實際收到的款項，包含包堂預收、訂金、尾款；退款會扣掉。</li>' +
       '<li><b>完成服務收入</b>：這個月實際完成的服務金額，包含用包堂扣掉的服務價值；和收到的錢不同。這個月：' + money(d.svcIncome) + '。</li>' +
       '<li><b>包堂預收</b>：先收錢、服務還沒做完的部分。截至月底：' + money(d.st.prepaid) + '。</li>' +
       '<li><b>收支相減</b>：收到的錢 − 記錄的支出，只看現金進出，不是淨利，也不是報稅用數字。</li>' +
-      '<li><b>新客／回客</b>：這個月完成服務的客人中，第一次完成服務的是新客，其他是回客。只算有記錄的客人。</li>' +
+      '<li><b>第一次來／之前來過</b>：以人計算，同一位客人一個月只算一次。期間開始前已經完成過服務的是「之前來過」，其他是「第一次來」。人次是完成服務的次數。</li>' +
+      '<li><b>比較</b>：本月還沒過完時，和上個月同一段日子比；過去的月份和上個月整個月比。比較的月份沒有紀錄，就不比較；沒有紀錄不等於 0 元。</li>' +
       '<li><b>取消／沒來</b>：分開計算，不算在完成次數和收入裡。下次預約在完成前也不算。</li></ul></details>';
     $('rptBody').innerHTML = h;
   }
   function rptCsv() {
-    var pf = rptMonth || todayStr().slice(0, 7), d = rptData(pf), rows = [['期間', pf], [], ['項目', '數值', '說明']];
+    var pf = rptMonth || todayStr().slice(0, 7), d = rptData(pf), rows = [['期間', pf + '-01 ～ ' + d.end], [], ['項目', '數值', '說明']];
     rows.push(['收到的錢', d.st.cashIn, '實際收款，含包堂預收、訂金、尾款']);
     rows.push(['記錄的支出', d.st.cashOut, '']);
     rows.push(['收支相減', d.net, '不是淨利']);
@@ -3692,9 +3904,10 @@
     rows.push(['包堂預收餘額（月底）', d.st.prepaid, '']);
     rows.push(['完成的服務（次）', d.done, '']);
     rows.push(['取消／沒來（筆）', d.off, '不算在完成內']);
-    rows.push(['新客（位）', d.newN, '']); rows.push(['回客（位）', d.retN, '']);
-    rows.push([]); rows.push(['服務', '次數', '完成服務收入', '每小時收入', '扣耗材後收入', '新客次數', '回客次數']);
-    d.ss.forEach(function (x) { var nr = d.svcNR[x.name] || { n: '', r: '' }; rows.push([x.name, x.count, x.revenue, x.hourly != null ? Math.round(x.hourly) : '', x.net != null ? x.net : '', nr.n, nr.r]); });
+    rows.push(['來的客人（位）', d.cust, '同一位客人只算一次']); rows.push(['第一次來（位）', d.newN, '']); rows.push(['之前來過（位）', d.retN, '']); rows.push(['第一次來、同月又來（位）', d.newBack, '']);
+    if (d.st.est) rows.push(['含估算的紀錄（筆）', d.st.est, '舊紀錄用現在的服務設定估算成本或時間']);
+    rows.push([]); rows.push(['服務', '次數', '完成服務收入', '每小時收入', '扣耗材後收入', '第一次來做的次數', '回來做的次數', '含估算']);
+    d.ss.forEach(function (x) { var nr = d.svcNR[x.name] || { n: '', r: '' }; rows.push([x.name, x.count, x.revenue, x.hourly != null ? Math.round(x.hourly) : '', x.net != null ? x.net : '', nr.n, nr.r, (d.st.bySvc[x.name] || {}).est ? '是' : '']); });
     Object.keys(d.st.expCat).forEach(function (k, i) { if (!i) { rows.push([]); rows.push(['支出分類', '金額']); } rows.push([k, d.st.expCat[k]]); });
     var csv = '﻿' + rows.map(function (r) { return r.map(function (v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\r\n');
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'JudyNotes_經營報告_' + pf + '.csv'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
@@ -3705,6 +3918,8 @@
     var rg = e.target.closest('[data-rptgo]'); if (rg) { rptMonth = rg.getAttribute('data-rptgo'); renderReport(); return; }
     var b = e.target.closest('[data-rptm]'); if (b) { rptMonth = monthAdd(rptMonth || todayStr().slice(0, 7), +b.getAttribute('data-rptm')); renderReport(); return; }
     if (e.target.id === 'rptCsvBtn') { rptCsv(); return; }
+    var rp = e.target.closest('[data-rptpost]'); if (rp) { postGo('', rp.getAttribute('data-rptpost')); return; }
+    var rs = e.target.closest('[data-rptslot]'); if (rs) { slotTool({ svcIds: [rs.getAttribute('data-rptslot')] }); return; }
     if (e.target.id === 'rptPrintBtn') { document.body.classList.add('print-rpt'); setTimeout(function () { window.print(); setTimeout(function () { document.body.classList.remove('print-rpt'); }, 300); }, 50); return; }
   });
   // v2.0：統計頁分四層：① 主要金額 ② 服務表現與亮點（附依據）③ 需要留意的事 ④ 詳細數字（需要時再展開）
@@ -3792,7 +4007,7 @@
       var hh = ss.filter(function (x) { return x.hourly != null; });
       if (hh.length >= 2) {
         var hmx = Math.max.apply(null, hh.map(function (x) { return x.hourly; })), ht = hh.filter(function (x) { return Math.round(x.hourly) === Math.round(hmx); });
-        hl += '<div class="hl"><div class="hl-ill">' + SVG_CLOCK + '</div><div><div class="hl-k">本月時間價值亮點</div><div class="hl-t">' + esc(ht.map(function (x) { return x.name; }).join('、')) + '・每小時收入約 ' + money(Math.round(hmx)) + '</div><div class="hl-s">只比較有填服務時間的 ' + hh.length + ' 項；服務時間不含準備與整理時間。' + (ht.some(function (x) { return x.count < 3; }) ? '次數還少，先當參考就好。' : '') + '</div></div></div>';
+        hl += '<div class="hl"><div class="hl-ill">' + SVG_CLOCK + '</div><div><div class="hl-k">本月時間價值亮點</div><div class="hl-t">' + esc(ht.map(function (x) { return x.name; }).join('、')) + '・每小時收入約 ' + money(Math.round(hmx)) + '</div><div class="hl-s">' + (ht.some(function (x) { return (st.bySvc[x.name] || {}).est; }) ? '含估算：部分舊紀錄用現在的服務時間推算。' : '') + '只比較有填服務時間的 ' + hh.length + ' 項；服務時間不含準備與整理時間。' + (ht.some(function (x) { return x.count < 3; }) ? '次數還少，先當參考就好。' : '') + '</div></div></div>';
       }
       // 數據轉譯：可以確認／還不能確認／先做一件事
       var gaps = svcDataGaps(ss), know = [], cant = '', act = '';
@@ -3843,7 +4058,7 @@
     if (a.status === 'booked') btn = '<button class="btn-sm main" data-aact="done" data-aid="' + esc(a.id) + '">完成服務・結帳</button><button class="btn-sm" data-aact="edit" data-aid="' + esc(a.id) + '">📅 改期／取消</button><button class="btn-sm" data-aact="fix" data-aid="' + esc(a.id) + '">✏️ 修改資料</button>' + (bl.deposit ? '<button class="btn-sm" data-aact="deposit" data-aid="' + esc(a.id) + '">收訂金</button>' : '');
     else if (a.status === 'done' && !apptSettled(a)) btn = '<button class="btn-sm main" data-aact="collect" data-aid="' + esc(a.id) + '">記錄本次收款</button><button class="btn-sm" data-aact="edit" data-aid="' + esc(a.id) + '">查看與修改</button>';
     else btn = '<button class="btn-sm" data-aact="edit" data-aid="' + esc(a.id) + '">查看與修改</button>';
-    if (a.status !== 'cancelled' && a.status !== 'noshow') btn += '<button class="btn-sm" data-msg="appt" data-aid="' + esc(a.id) + '">💬 訊息</button>';
+    if (a.status !== 'noshow') btn += '<button class="btn-sm" data-msg="appt" data-aid="' + esc(a.id) + '">💬 ' + (a.status === 'cancelled' ? '取消通知' : '訊息') + '</button>';
     if (c && !noCustBtn) btn += '<button class="btn-sm" data-open-cust="' + esc(c.id) + '">看客人</button>';
     var amt = a.status === 'done' ? visitAmountText(a) : (a.price ? money(a.price) : '');
     return '<div class="appt"><div class="line1"><span>' + (withDate ? md(a.date) + '（' + wd(a.date) + '）' : '') + esc(a.time || '未定時間') + '　' + esc(c ? c.name : a.customerName || '客人') + demoTag(a) + '</span><span>' + amt + '</span></div>' +
@@ -5343,7 +5558,7 @@
     if (mode === 'new' || mode === 'edit') {
       if (mode === 'new' && !$('vCust').value) return fail('請先選擇這次是哪位客人（最上面的選單）');
       if (mode === 'new' && $('vCust').value === '__new' && !$('vNewName').value.trim()) return fail('請填寫新客人的稱呼');
-      var status = mode === 'edit' ? $('vStatus').value : 'booked';
+      var status = mode === 'edit' ? $('vStatus').value : 'booked', chgId = '';
       if (vs.sub === 'change') {
         if (!vs.chg) return fail('請先選這次發生了什麼：改期、取消整筆、只取消幾項服務，或客人沒來');
         if (vs.chg === 'resched' && date === vs.origDate && (time || '') === vs.origTime) return fail('請選新的日期或時間');
@@ -5403,10 +5618,14 @@
           if (depNow > 0) records.push(Object.assign({ id: newId(), created: Date.now() + 1, type: 'income', kind: 'deposit', date: $('vPayDate').value || todayStr(), amount: depNow, customerId: cid, visitId: target.id, note: '', serviceName: target.serviceName }, payBase(payments, incomeCatFor(false))));
         }
         if (c) c.updated = Date.now();
+        chgId = target.id;
         okMsg = mode === 'new' ? '已新增預約 ' + md(date) + (time ? ' ' + time : '') + (depNow ? '，收訂金 ' + money(depNow) : '') + (vs.followFrom ? '\n✓ 這個回訪已改為「已約好」' : '') : (status === 'booked' ? (vs.chg === 'partial' ? '已取消部分服務，其他服務照常預約' : (vs.sub === 'change' ? '已改期到 ' + dtText(date, time) + '（原本的日期有保留）' : '已修改預約資料（不算改期）')) : '已改為「' + APPT_STATUS[status] + '」' + (depHad ? (refundAmt ? '，退款 ' + money(refundAmt) : '，訂金保留') : ''));
       });
       if (e1) return fail(e1);
-      closeVisit(); renderAll(); toast(okMsg, true); return;
+      var wasChg = vs.sub === 'change' && vs.chg === 'resched', isNew = mode === 'new';
+      closeVisit(); renderAll();
+      var ga = getAppt(chgId), mk = !ga ? null : ga.status === 'cancelled' ? ['cancel', '💬 傳取消通知'] : (ga.status === 'booked' && wasChg ? ['resched', '💬 傳改期通知'] : (ga.status === 'booked' && isNew ? ['confirm', '💬 傳預約確認'] : null));
+      toast(okMsg, true, mk ? { label: mk[1], fn: function () { if (getAppt(chgId)) openMsg({ apptId: chgId, keys: mk[0] === 'confirm' ? ['confirm', 'remind', 'prep'] : [mk[0]] }); } } : null); return;
     }
 
     if (mode === 'collect') {
@@ -6692,6 +6911,8 @@
       f.push({ key: 'minutes', label: '服務時間（分鐘，選填）', type: 'number', value: item.minutes || '', hint: '例如 60。填了才能看每小時賺多少，不知道可以先空著。' });
       f.push({ key: 'cost', label: '每次耗材成本（NT$）', type: 'number', value: item.cost != null ? item.cost : '', adv: true });
       f.push({ key: 'revisitDays', label: '建議回訪天數', type: 'number', value: item.revisitDays || '', adv: true, hint: '例如 28 天。完成服務時會自動帶入回訪日期，不需要回訪就留空。' });
+      f.push({ key: 'prep', label: '這項服務的預約前注意事項', type: 'textarea', value: item.prep || '', adv: true, hint: '可以直接貼上平常傳的文字。所有客人都適用的規則，寫在「常用訊息與工作室資訊」。' });
+      f.push({ key: 'care', label: '這項服務的服務後照護', type: 'textarea', value: item.care || '', adv: true, hint: '傳「服務後照護」訊息時只用這裡的內容，不會套用到其他服務。' });
     }
     if (k === 'products') {
       f.push({ key: 'price', label: '原價（NT$）', type: 'number', value: item.price != null ? item.price : '' });
@@ -6761,6 +6982,7 @@
         var mi = intStr(v.minutes), co = intStr(v.cost), rd = intStr(v.revisitDays);
         if (isNaN(mi) || isNaN(co) || isNaN(rd)) return '時間、成本、天數請輸入整數或留空';
         upd.minutes = mi; upd.cost = co; upd.revisitDays = rd; upd.catId = v.catId || '';
+        upd.prep = (v.prep || '').slice(0, 800); upd.care = (v.care || '').slice(0, 800);
       }
       if (k === 'products') {
         var sp = intStr(v.salePrice), pc = intStr(v.cost);
@@ -7421,32 +7643,39 @@
   function stagesInfo() { var st = G().stages, done = STAGES7.filter(function (x) { return st[x[0]]; }).length, next = STAGES7.find(function (x) { return !st[x[0]]; }); return { done: done, next: next }; }
   function resInfo() { var res = G().res, done = 0, tot = 0; RESOURCES.forEach(function (r) { var st = res[r[0]] || 'todo'; if (st !== 'na') tot++; if (st === 'done') done++; }); return { done: done, tot: tot }; }
   function aiBtn(attrs, label) { return '<button type="button" class="btn-ai"' + attrs + '>🤖 ' + esc(label || '取得 AI 指令') + '</button>'; }
-  // v3.0：我的經營書架——只用現有資料即時計算（不另外記點數；修改、刪除後自動更新；不算點擊與複製）
+  // v3.6.9：書房依「用途」分類：客人問題、常用回覆、服務說明、發文腳本與素材、背景資料、資源。
+  //   AI 產生、自己寫的、已用過，是每則內容上的標籤，不是放在哪一格。全部由現有資料即時算出（不另存一份）。
+  //   客人問題與素材的 notes 可以有選填欄位 purpose（q／reply／svc／post）；沒有的話依原本的類型推算。舊版讀到會略過這個欄位。
+  var SHELF_PUR = [['q', '客人問題'], ['reply', '常用回覆'], ['svc', '服務說明'], ['post', '發文腳本與素材']];
+  function notePurpose(n) {
+    if (n.purpose && /^(q|reply|svc|post)$/.test(n.purpose)) return n.purpose;
+    if (n.type === 'question' || n.type === 'concern') return 'q';
+    if (n.fromAI) { var t = (n.aiTask || '') + (n.aiFmt || ''); if (/回覆|reply|客服|FAQ|faq/.test(t)) return 'reply'; if (n.svcId || /服務|svc|offer|買點/.test(t)) return 'svc'; }
+    return 'post';
+  }
+  function shelfNotes() { return ops.notes.filter(function (n) { return IDEA_TYPES.indexOf(n.type) >= 0 || n.fromAI; }); }
   function shelfData() {
-    var res = G().res, pf = G().profile, mt = extra.settings.msgTpl || {};
-    var resDone = RESOURCES.filter(function (r) { return res[r[0]] === 'done'; });
-    var tpl = MSG_LIST.filter(function (m) { return typeof mt[m[0]] === 'string' && mt[m[0]].trim(); });
-    var prof = PROFILE_F.filter(function (x) { return (pf[x[0]] || '').trim(); });
-    var ideas = ops.notes.filter(function (n) { return IDEA_TYPES.indexOf(n.type) >= 0 && !n.fromAI; });
-    var aiSaved = ops.notes.filter(function (n) { return n.fromAI; });
-    var usedOut = ops.notes.filter(function (n) { return n.used || (n.usedAs || []).length; });
+    var res = G().res, pf = G().profile, mt = extra.settings.msgTpl || {}, notes = shelfNotes(), by = { q: 0, reply: 0, svc: 0, post: 0 };
+    notes.forEach(function (n) { by[notePurpose(n)]++; });
+    var tplN = MSG_LIST.filter(function (m) { return typeof mt[m[0]] === 'string' && mt[m[0]].trim(); }).length;
+    var resN = RESOURCES.filter(function (r) { return res[r[0]] === 'done'; }).length, profN = PROFILE_F.filter(function (x) { return (pf[x[0]] || '').trim(); }).length;
     return [
-      { k: 'res', short: '資源', img: 'st_notebook', n: resDone.length, unit: '份', label: '可以重複使用的資源', sub: resDone.map(function (r) { return r[1]; }).join('、'), go: 'gtask:res' },
-      { k: 'tpl', short: '常用訊息', img: 'st_envelope', n: tpl.length, unit: '則', label: '調整好的常用訊息', sub: tpl.map(function (m) { return m[1]; }).join('、'), go: 'page:settings' },
-      { k: 'prof', short: '背景資料', img: 'st_card', n: prof.length, unit: '項', label: 'AI 已經可以認識你的背景', sub: prof.map(function (x) { return x[1]; }).join('、'), go: 'gtask:profile' },
-      { k: 'idea', short: '內容素材', img: 'st_pen', n: ideas.length, unit: '則', label: '來自真實經驗的內容素材', sub: '客人的問題、服務經驗與想法', go: 'page:notes' },
-      { k: 'ai', short: 'AI 成果', img: 'st_ledger', n: aiSaved.length, unit: '則', label: '保存下來的 AI 成果', sub: '你選擇留下的內容', go: 'page:notes' },
-      { k: 'used', short: '已用出去', img: 'st_stamp', n: usedOut.length, unit: '則', label: '已經用出去的素材', sub: '成效要看之後的實際數字', go: 'page:notes' }
+      { k: 'q', short: '客人問題', n: by.q, unit: '則', label: '客人問題' },
+      { k: 'reply', short: '常用回覆', n: by.reply + tplN, unit: '則', label: '常用回覆' },
+      { k: 'svc', short: '服務說明', n: by.svc, unit: '則', label: '服務說明' },
+      { k: 'post', short: '發文素材', n: by.post, unit: '則', label: '發文腳本與素材' },
+      { k: 'prof', short: '背景資料', n: profN, unit: '項', label: '背景資料（給 AI 認識你）' },
+      { k: 'res', short: '資源', n: resN, unit: '份', label: '可以重複使用的資源' }
     ].filter(function (x) { return x.n > 0; });
   }
   // v3.1：書房——書架上的東西直接由現有資料長出來（不另外記錄、不設點數、不會因為沒打開而減少）
   var SHELF_ST = {
     res: { c: '#4D5A2F', c2: '#3c4724', w: 13, h: 62, row: 0, kind: 'book' },
-    tpl: { c: '#B59A6B', c2: '#9b8156', w: 0, h: 0, row: 0, kind: 'env' },
+    reply: { c: '#B59A6B', c2: '#9b8156', w: 0, h: 0, row: 0, kind: 'env' },
     prof: { c: '#8E6A5B', c2: '#74564a', w: 0, h: 0, row: 0, kind: 'card' },
-    idea: { c: '#A8B294', c2: '#8e9a79', w: 9, h: 48, row: 1, kind: 'book' },
-    ai: { c: '#7E8C9A', c2: '#68757f', w: 12, h: 56, row: 1, kind: 'book' },
-    used: { c: '#B8735A', c2: '#9a5d48', w: 11, h: 52, row: 1, kind: 'book' }
+    q: { c: '#A8B294', c2: '#8e9a79', w: 9, h: 48, row: 1, kind: 'book' },
+    svc: { c: '#7E8C9A', c2: '#68757f', w: 12, h: 56, row: 1, kind: 'book' },
+    post: { c: '#B8735A', c2: '#9a5d48', w: 11, h: 52, row: 1, kind: 'book' }
   };
   function shelfSvg(d) {
     var W = 340, top = [26, 114], baseY = [98, 186], H = 206, out = [], x0 = 16, xMax = W - 16;
@@ -7493,45 +7722,68 @@
     return '<svg class="shelf-svg" viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="我存的內容">' + out.join('') + '</svg>';
   }
   var shelfOpen = '';
+  function shelfTags(n) { var t = [n.fromAI ? 'AI 產生' : '自己寫的']; if (n.used || (n.usedAs || []).length) t.push('已用過'); return t; }
   function shelfItems(k) {
     var mt = extra.settings.msgTpl || {}, pf = G().profile, res = G().res;
-    var noteRow = function (n, extraTxt) { return { id: n.id, title: n.text, sub: (n.date ? md(n.date) + '・' : '') + (NOTE_LABEL[n.type] || '') + (extraTxt || ''), text: n.text, note: n }; };
-    if (k === 'idea') return ops.notes.filter(function (n) { return IDEA_TYPES.indexOf(n.type) >= 0 && !n.fromAI; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; }).map(function (n) { return noteRow(n); });
-    if (k === 'ai') return ops.notes.filter(function (n) { return n.fromAI; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; }).map(function (n) { return noteRow(n); });
-    if (k === 'used') return ops.notes.filter(function (n) { return n.used || (n.usedAs || []).length; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; }).map(function (n) { return noteRow(n, (n.usedAs || []).length ? '・用在' + n.usedAs.map(function (u) { return FMT_NAME[u.fmt] || u.fmt; }).join('、') : '・已使用'); });
-    if (k === 'tpl') return MSG_LIST.filter(function (m) { return typeof mt[m[0]] === 'string' && mt[m[0]].trim(); }).map(function (m) { return { id: m[0], title: m[1], text: msgTpl(m[0]), tpl: m[0] }; });
-    if (k === 'prof') return PROFILE_F.filter(function (x) { return (pf[x[0]] || '').trim(); }).map(function (x) { return { id: x[0], title: x[1], text: pf[x[0]], prof: x[0] }; });
-    if (k === 'res') { var rw = G().resWhere || {}; return RESOURCES.filter(function (r) { return res[r[0]] === 'done'; }).map(function (r) { return { id: r[0], title: r[1], res: r[0], sub: rw[r[0]] ? '📍 放在：' + rw[r[0]] : '包含：' + r[2] }; }); }
-    return [];
+    var noteRow = function (n) { var ua = (n.usedAs || []).length ? '・用在' + n.usedAs.map(function (u) { return FMT_NAME[u.fmt] || u.fmt; }).join('、') : ''; return { id: n.id, k: notePurpose(n), title: n.text, sub: (n.date ? md(n.date) : '') + (n.purpose ? '' : '・' + (NOTE_LABEL[n.type] || '')) + ua, text: n.text, note: n, tags: shelfTags(n), at: n.created || 0 }; };
+    var out = [];
+    if (k === 'q' || k === 'reply' || k === 'svc' || k === 'post' || k === '*') out = shelfNotes().filter(function (n) { return k === '*' || notePurpose(n) === k; }).sort(function (a, b) { return (b.created || 0) - (a.created || 0) || (a.date < b.date ? 1 : -1); }).map(noteRow);
+    if (k === 'reply' || k === '*') out = out.concat(MSG_LIST.filter(function (m) { return typeof mt[m[0]] === 'string' && mt[m[0]].trim(); }).map(function (m) { return { id: m[0], k: 'reply', title: m[1], text: msgTpl(m[0]), tpl: m[0], tags: ['訊息範本'] }; }));
+    if (k === 'prof' || k === '*') out = out.concat(PROFILE_F.filter(function (x) { return (pf[x[0]] || '').trim(); }).map(function (x) { return { id: x[0], k: 'prof', title: x[1], text: pf[x[0]], prof: x[0] }; }));
+    if (k === 'res' || k === '*') { var rw = G().resWhere || {}; out = out.concat(RESOURCES.filter(function (r) { return res[r[0]] === 'done'; }).map(function (r) { return { id: r[0], k: 'res', title: r[1], res: r[0], sub: rw[r[0]] ? '📍 放在：' + rw[r[0]] : '包含：' + r[2] }; })); }
+    return out;
   }
-  var SHELF_HINT = { idea: '記下的客人問題與經驗，可以直接做成內容、FAQ 或客服回覆。', ai: '你選擇存回來的 AI 回答，可以直接複製再用。', used: '已經拿去發過的素材，換個形式還能再用。', tpl: '你調整過的訊息，傳給客人時會自動用這個版本。', prof: 'AI 指令會自動帶入這些背景，不用每次重講。', res: '這些是你標記「已完成」的資源。實際內容放在你自己保存的地方（例如精選動態、筆記），這裡只記得你做過。' };
+  var SHELF_HINT = { q: '客人問過的事和顧慮，可以做成 FAQ、回覆或發文。', reply: '回覆客人時可以直接複製；改過的訊息範本也在這裡。', svc: '介紹服務時可以直接用。', post: '發文的腳本、草稿和題材。', prof: 'AI 指令會自動帶入這些背景，不用每次重講。', res: '你標記「已完成」的資源。實際內容放在你自己保存的地方，這裡只記得你做過。' };
+  var SHELF_NAME = { q: '客人問題', reply: '常用回覆', svc: '服務說明', post: '發文腳本與素材', prof: '背景資料', res: '資源' };
   var shelfQ = {}, shelfLim = {};
   function shelfMatch(x, q) { if (!q) return true; q = q.toLowerCase(); return [x.title, x.text, x.sub].some(function (t) { return t && String(t).toLowerCase().indexOf(q) >= 0; }); }
+  function shelfActs(x) {
+    if (x.note) return '<button type="button" class="btn-sm main" data-shcopy="' + esc(x.id) + '">📋 複製</button><button type="button" class="btn-sm" data-studio="' + esc(x.id) + '">✏️ 做成內容</button><button type="button" class="btn-sm" data-shpur="' + esc(x.id) + '">換分類</button><button type="button" class="btn-sm" data-shedit="' + esc(x.id) + '">修改或刪除</button>';
+    if (x.tpl) return '<button type="button" class="btn-sm main" data-shmsg="' + x.tpl + '">💬 用這則傳訊息</button><button type="button" class="btn-sm" data-shtpl="' + x.tpl + '">修改範本</button>';
+    if (x.prof) return '<button type="button" class="btn-sm" data-shcopy="prof:' + x.prof + '">📋 複製</button><button type="button" class="btn-sm" data-go="gtask:profile">修改</button>';
+    if (x.res) return '<button type="button" class="btn-sm" data-shwhere="' + x.res + '">' + ((G().resWhere || {})[x.res] ? '改存放位置' : '記下放在哪（選填）') + '</button><button type="button" class="btn-sm" data-gai="res:' + x.res + '">再取得一次指令</button><button type="button" class="btn-sm" data-shres="' + x.res + '">改狀態</button>';
+    return '';
+  }
+  function shelfLi(x, withCat) {
+    return '<li><div class="sh-tt">' + esc(x.title) + '</div><div class="meta">' + (withCat ? '<span class="sh-tag cat">' + esc(SHELF_NAME[x.k]) + '</span>' : '') + (x.tags || []).map(function (t) { return '<span class="sh-tag">' + esc(t) + '</span>'; }).join('') + (x.sub ? esc(x.sub) : '') + '</div>' + (x.text && x.text !== x.title ? '<div class="sh-tx">' + esc(x.text) + '</div>' : '') + '<div class="tb">' + shelfActs(x) + '</div></li>';
+  }
   function shelfDrawer(k) {
     var all = shelfItems(k), d = shelfData().find(function (x) { return x.k === k; }); if (!d) return '';
-    var q = shelfQ[k] || '', it = all.filter(function (x) { return shelfMatch(x, q); }), lim = shelfLim[k] || 8, more = it.length - lim;
-    var acts = function (x) {
-      if (x.note) return '<button type="button" class="btn-sm main" data-studio="' + esc(x.id) + '">✏️ 做成內容</button>' + (k === 'ai' ? '<button type="button" class="btn-sm" data-shcopy="' + esc(x.id) + '">📋 複製</button>' : '') + '<button type="button" class="btn-sm" data-shedit="' + esc(x.id) + '">修改或刪除</button>';
-      if (x.tpl) return '<button type="button" class="btn-sm main" data-shcopy="tpl:' + x.tpl + '">📋 複製</button><button type="button" class="btn-sm" data-shtpl="' + x.tpl + '">修改</button>';
-      if (x.prof) return '<button type="button" class="btn-sm" data-shcopy="prof:' + x.prof + '">📋 複製</button><button type="button" class="btn-sm" data-go="gtask:profile">修改</button>';
-      if (x.res) return '<button type="button" class="btn-sm" data-shwhere="' + x.res + '">' + ((G().resWhere || {})[x.res] ? '改存放位置' : '記下放在哪（選填）') + '</button><button type="button" class="btn-sm" data-gai="res:' + x.res + '">再取得一次指令</button><button type="button" class="btn-sm" data-shres="' + x.res + '">改狀態</button>';
-      return '';
-    };
+    var lim = shelfLim[k] || 8, more = all.length - lim;
     return '<div class="sh-drawer" role="region" aria-label="' + esc(d.label) + '"><div class="sh-dh"><b><i style="background:' + SHELF_ST[k].c + '"></i>' + esc(d.label) + '　' + d.n + ' ' + d.unit + '</b><button type="button" class="linkbtn" data-shelfk="">收起</button></div>' +
-      '<p class="meta">' + esc(SHELF_HINT[k]) + '</p>' +
-      (all.length > 4 ? '<div class="sh-search"><input type="search" id="shelfSearch" data-shq="' + k + '" value="' + esc(q) + '" placeholder="找找看，例如：價格、洗澡" aria-label="搜尋' + esc(d.label) + '"></div>' : '') +
-      (q && !it.length ? '<p class="meta">沒有找到「' + esc(q) + '」。換個關鍵字，或清除搜尋看全部。</p>' : '') +
-      '<ul class="sh-list">' + it.slice(0, lim).map(function (x) {
-        return '<li><div class="sh-tt">' + esc(x.title) + '</div>' + (x.sub ? '<div class="meta">' + esc(x.sub) + '</div>' : '') + (x.text && x.text !== x.title ? '<div class="sh-tx">' + esc(x.text) + '</div>' : '') + '<div class="tb">' + acts(x) + '</div></li>';
-      }).join('') + '</ul>' + (more > 0 ? '<button type="button" class="btn-sm" data-shmore="' + k + '">再顯示 ' + Math.min(more, 10) + ' 則（還有 ' + more + ' 則）</button>' : '') + '</div>';
+      '<p class="meta">' + esc(SHELF_HINT[k]) + '</p><ul class="sh-list">' + all.slice(0, lim).map(function (x) { return shelfLi(x, false); }).join('') + '</ul>' + (more > 0 ? '<button type="button" class="btn-sm" data-shmore="' + k + '">再顯示 ' + Math.min(more, 10) + ' 則（還有 ' + more + ' 則）</button>' : '') + '</div>';
   }
   function renderShelf() {
     var el = $('gShelf'); if (!el) return;
-    var d = shelfData();
+    var d = shelfData(), q = shelfQ['*'] || '', all = d.length ? shelfItems('*') : [];
     if (shelfOpen && !d.some(function (x) { return x.k === shelfOpen; })) shelfOpen = '';
-    el.innerHTML = '<section class="card full shelf" id="shelfCard"><div class="shelf-t">我存的內容<span>做過的事不用重做，需要時再拿出來用。</span></div>' + shelfSvg(d) +
-      (d.length ? '<div class="shelf-legend">' + d.map(function (x) { return '<button type="button" data-shelfk="' + x.k + '" class="' + (shelfOpen === x.k ? 'on' : '') + '" aria-expanded="' + (shelfOpen === x.k) + '" aria-label="' + esc(x.label + ' ' + x.n + ' ' + x.unit) + '"><i style="background:' + SHELF_ST[x.k].c + '"></i>' + esc(x.short) + ' <b>' + x.n + '</b></button>'; }).join('') + '</div>' + (shelfOpen ? shelfDrawer(shelfOpen) : '<p class="meta" style="margin:6px 0 0">點書本或下面的分類，打開就能複製、修改、做成內容。</p>')
-        : '<p class="note" style="margin:6px 0 4px">你記下的客人問題、存回來的 AI 成果、改好的常用訊息，會一本本放上書架。先放第一本：</p><div class="tb"><button type="button" class="btn-sm main" data-shelfnew="note">記下客人問的事</button><button type="button" class="btn-sm" data-shelfnew="post">今天想發文</button><button type="button" class="btn-sm" data-shelfnew="profile">讓 AI 認識我</button></div>') + '</section>';
+    var body;
+    if (!d.length) body = '<p class="note" style="margin:6px 0 4px">客人問的事、常用回覆、服務說明和發文素材，會依用途放上書架。先放第一本：</p><div class="tb"><button type="button" class="btn-sm main" data-shnew="">＋ 存一則自己寫的內容</button><button type="button" class="btn-sm" data-shelfnew="note">記下客人問的事</button><button type="button" class="btn-sm" data-shelfnew="post">今天想發文</button></div>';
+    else {
+      body = '<div class="sh-search"><input type="search" id="shelfSearch" data-shq="*" value="' + esc(q) + '" placeholder="在全部分類裡找，例如：價格、洗澡" aria-label="搜尋我存的內容"></div>';
+      if (q) { var hit = all.filter(function (x) { return shelfMatch(x, q); }); body += hit.length ? '<p class="meta">找到 ' + hit.length + ' 則</p><ul class="sh-list">' + hit.slice(0, 12).map(function (x) { return shelfLi(x, true); }).join('') + '</ul>' : '<p class="meta">沒有找到「' + esc(q) + '」。換個關鍵字，或清除搜尋看全部。</p>'; }
+      else {
+        body += '<div class="shelf-legend">' + d.map(function (x) { return '<button type="button" data-shelfk="' + x.k + '" class="' + (shelfOpen === x.k ? 'on' : '') + '" aria-expanded="' + (shelfOpen === x.k) + '" aria-label="' + esc(x.label + ' ' + x.n + ' ' + x.unit) + '"><i style="background:' + SHELF_ST[x.k].c + '"></i>' + esc(x.short) + ' <b>' + x.n + '</b></button>'; }).join('') + '</div>';
+        if (shelfOpen) body += shelfDrawer(shelfOpen);
+        else { var rec = all.filter(function (x) { return x.note; }).slice(0, 3); if (rec.length) body += '<h4 style="margin:10px 0 4px">最近存的</h4><ul class="sh-list">' + rec.map(function (x) { return shelfLi(x, true); }).join('') + '</ul>'; }
+      }
+      body += '<div class="tb" style="margin-top:8px"><button type="button" class="btn-sm" data-shnew="' + (SHELF_NAME[shelfOpen] && /^(q|reply|svc|post)$/.test(shelfOpen) ? shelfOpen : '') + '">＋ 存一則自己寫的內容</button></div>';
+    }
+    el.innerHTML = '<section class="card full shelf" id="shelfCard"><div class="shelf-t">我存的內容<span>依用途分類，需要時再拿出來用。</span></div>' + shelfSvg(d) + body + '</section>';
+  }
+  // v3.6.9：不用 AI 也能存自己寫的內容（存進原本的「客人問題與素材」，不另外建一份資料）
+  function shelfNew(pur) {
+    openDialog('存一則自己寫的內容', [
+      { key: 'purpose', label: '用在哪裡', type: 'select', value: pur || 'reply', options: SHELF_PUR.map(function (x) { return { v: x[0], t: x[1] }; }) },
+      { key: 'text', label: '內容', type: 'textarea', value: '', hint: '請不要寫客人的姓名、電話。' }
+    ], function (v) {
+      var t = (v.text || '').trim(); if (!t) return '內容不能空白';
+      var p = /^(q|reply|svc|post)$/.test(v.purpose) ? v.purpose : 'post';
+      var er = commit(function () { ops.notes.push({ id: newId(), date: todayStr(), created: Date.now(), type: p === 'q' ? 'question' : 'saved', topic: '', text: t.slice(0, 4000), customerId: '', used: false, purpose: p }); });
+      if (er) return er;
+      renderAll(); var dd = shelfData().find(function (x) { return x.k === p; });
+      toast('已存進「' + SHELF_NAME[p] + '」' + (dd ? '，現在有 ' + dd.n + ' 則' : '') + '。', true, { label: '看書架', fn: function () { showShelf(p); } });
+    });
   }
   document.addEventListener('input', function (e) {
     if (e.target.id !== 'shelfSearch') return;
@@ -7546,8 +7798,12 @@
     var g = function (sel) { return e.target.closest && e.target.closest(sel); }, b;
     if ((b = g('[data-shelfk]'))) { var k = b.getAttribute('data-shelfk'); shelfOpen = shelfOpen === k ? '' : k; renderShelf(); return; }
     if ((b = g('[data-shelfnew]'))) { var sn = b.getAttribute('data-shelfnew'); if (sn === 'profile') { growthTask = 'profile'; renderGrowth(); var gp = $('gPanel'); if (gp) gp.scrollIntoView({ block: 'start' }); } else { var qb = document.querySelector('#quickSheet [data-quick="' + sn + '"]'); if (qb) qb.click(); } return; }
+    if ((b = g('[data-shnew]'))) { shelfNew(b.getAttribute('data-shnew')); return; }
+    if ((b = g('[data-shpur]'))) { var pid = b.getAttribute('data-shpur'), pn = ops.notes.find(function (x) { return x.id === pid; }); if (!pn) return;
+      openDialog('換分類', [{ key: 'purpose', label: '這則用在哪裡', type: 'select', value: notePurpose(pn), options: SHELF_PUR.map(function (x) { return { v: x[0], t: x[1] }; }) }], function (v) { var er = commit(function () { pn.purpose = v.purpose; }); if (er) return er; shelfOpen = v.purpose; renderAll(); toast('已移到「' + SHELF_NAME[v.purpose] + '」', true); }); return; }
     if ((b = g('[data-shmore]'))) { var mk = b.getAttribute('data-shmore'); shelfLim[mk] = (shelfLim[mk] || 8) + 10; renderShelf(); return; }
     if ((b = g('[data-shelfgo]'))) { showShelf(b.getAttribute('data-shelfgo')); return; }
+    if ((b = g('[data-shmsg]'))) { openMsg({ keys: [b.getAttribute('data-shmsg')] }); return; }
     if ((b = g('[data-shcopy]'))) {
       var v = b.getAttribute('data-shcopy'), txt = '';
       if (v.indexOf('tpl:') === 0) txt = msgTpl(v.slice(4)); else if (v.indexOf('prof:') === 0) txt = G().profile[v.slice(5)] || ''; else { var n = ops.notes.find(function (x) { return x.id === v; }); txt = n ? n.text : ''; }
@@ -7717,14 +7973,19 @@
   $('saveBtn').addEventListener('click', function () { moneyN0 = records.length; }, true);
   $('saveBtn').addEventListener('click', function () { setTimeout(function () { if ($('moneyModal').classList.contains('on') && records.length > moneyN0) closeMoney(); }, 0); });
   // ===== v3.6.7：版本、找功能索引、問題回報 =====
-  var JN_VERSION = '3.6.8', jnErrs = [], jnLast = '';
-  window.addEventListener('error', function (e) { jnErrs.push((e.message || '錯誤').slice(0, 160) + (e.lineno ? ' @' + e.lineno : '')); if (jnErrs.length > 3) jnErrs.shift(); });
-  window.addEventListener('unhandledrejection', function (e) { jnErrs.push('Promise：' + String((e.reason && e.reason.message) || e.reason || '').slice(0, 160)); if (jnErrs.length > 3) jnErrs.shift(); });
+  var JN_VERSION = '3.6.9', jnErrs = [], jnLast = '';
+  // v3.6.9：客服 Email 由製作者提供；空白時「開啟 Email」會改成提示使用「複製回報內容」
+  var SUPPORT_EMAIL = '';
+  // 錯誤只記「錯誤種類＋程式行號」這種固定代號，不記錯誤訊息文字（訊息裡可能帶到客人或輸入的內容）
+  var errCode = function (er, line) { var n = er && er.name && /^[A-Za-z]{2,30}$/.test(er.name) ? er.name : 'Error'; return n + (line ? '@L' + (+line || 0) : ''); };
+  window.addEventListener('error', function (e) { jnErrs.push(errCode(e.error, e.lineno)); if (jnErrs.length > 3) jnErrs.shift(); });
+  window.addEventListener('unhandledrejection', function (e) { jnErrs.push('Promise:' + errCode(e.reason, 0)); if (jnErrs.length > 3) jnErrs.shift(); });
   // 只記「點了哪個按鈕」的代號，不記文字或輸入內容（避免帶到客人資料）
   document.addEventListener('click', function (e) {
-    var el = e.target.closest && e.target.closest('button, a, [data-quick], [data-page]'); if (!el || el.closest('#helpModal')) return;
-    var at = ''; for (var i = 0; i < el.attributes.length; i++) { var a = el.attributes[i]; if (/^data-/.test(a.name) && !/cust|cid|nid|aid|id$/.test(a.name)) { at = '[' + a.name + (a.value.length <= 20 ? '=' + a.value : '') + ']'; break; } }
-    jnLast = (el.id ? '#' + el.id : '') + at || el.tagName.toLowerCase();
+    var el = e.target.closest && e.target.closest('button, a, [data-quick], [data-page]'); if (!el || el.closest('#helpModal') || el.id === 'hdrStudio' || el.id === 'setReport') return;
+    // 功能代號：按鈕 id 和 data- 屬性名稱；值只有在是固定英文代號時才記（日期、編號、名字一律不記）
+    var at = ''; for (var i = 0; i < el.attributes.length; i++) { var a = el.attributes[i]; if (/^data-/.test(a.name) && !/cust|cid|nid|aid|id$/.test(a.name)) { at = '[' + a.name + (/^[a-z_-]{1,16}$/.test(a.value) ? '=' + a.value : '') + ']'; break; } }
+    jnLast = ((el.id && /^[A-Za-z][\w-]{0,30}$/.test(el.id) ? '#' + el.id : '') + at) || el.tagName.toLowerCase();
   }, true);
   var PAGE_NAME = { 'page-today': '今天的工作', 'page-customers': '我的客人', 'page-daily': '我的收支 → 記帳', 'page-stats': '我的收支 → 統計與獲利', 'page-assistant': '經營助手 → 我的經營報告', 'page-lamp': '創業靈感牌', 'page-growth': '經營助手 → 發文與回覆', 'page-notes': '經營助手 → 客人問題與素材', 'page-settings': '設定與備份' };
   function goSet(el) { showPage('settings'); setTimeout(function () { if (!el) return; if (el.tagName === 'DETAILS') el.open = true; el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -10); }, 40); }
@@ -7732,11 +7993,11 @@
   function setCard(k) {
     var q = function (sel) { var x = document.querySelector(sel); return x ? x.closest('section, details') : null; };
     var byH = function (t) { var hs = document.querySelectorAll('#page-settings h2'); for (var i = 0; i < hs.length; i++) if (hs[i].textContent.trim() === t) return hs[i].closest('section'); return null; };
-    return ({ setup: q('#openSetup'), about: q('#aboutJN'), font: q('#fsSeg'), feat: $('featCard'), services: q('[data-sadd="serviceCats"]'), products: $('productsCard'), promos: $('promosCard'), plans: $('plansCard'),
+    return ({ setup: q('#openSetup'), about: q('#aboutJN'), report: q('#setReport'), font: q('#fsSeg'), feat: $('featCard'), services: q('[data-sadd="serviceCats"]'), products: $('productsCard'), promos: $('promosCard'), plans: $('plansCard'),
       pay: q('[data-count="payMethods"]'), sources: q('[data-count="sources"]'), hours: $('hoursCard'), msg: $('msgCard'), cancel: q('[data-count="cancelReasons"]'), income: q('[data-count="incomeCats"]'), expense: q('[data-count="expenseCats"]'),
       backup: byH('資料備份與還原'), demo: byH('示範資料'), notice: $('setNotice') })[k] || null;
   }
-  var SET_GROUPS = [['🏠', '工作室與服務', ['setup', 'services', 'products']], ['🕒', '營業與預約', ['hours', 'sources', 'cancel']], ['💳', '收費與付款', ['pay', 'promos', 'plans', 'income', 'expense']], ['💬', '常用訊息', ['msg']], ['🛡️', '備份與資料', ['backup', 'demo', 'notice']], ['🔤', '顯示與功能', ['font', 'feat', 'about']]];
+  var SET_GROUPS = [['🏠', '工作室與服務', ['setup', 'services', 'products']], ['🕒', '營業與預約', ['hours', 'sources', 'cancel']], ['💳', '收費與付款', ['pay', 'promos', 'plans', 'income', 'expense']], ['💬', '常用訊息', ['msg']], ['🛡️', '備份與資料', ['backup', 'demo', 'notice']], ['🔤', '顯示與功能', ['font', 'feat', 'about', 'report']]];
   // 設定與備份：只重新排列既有區塊，分成六類（不改任何欄位與儲存方式）
   (function groupSettings() {
     var pg = $('page-settings'); if (!pg) return;
@@ -7771,28 +8032,57 @@
     ['有些功能用不到，想關掉', '關掉 隱藏 功能 用不到 包堂 商品', '「設定與備份 → 顯示哪些功能」，關掉只是隱藏，資料不會刪。', function () { goSet($('featCard')); }],
     ['一次把工作室設定好', '設定 工作室 一次 精靈', '服務、營業時間、收費方式、付款、優惠一次看完，可以只改其中一項。', function () { closeHelp(); openSetup(); return true; }],
     ['讓 AI 更認識我', 'AI 背景 認識 品牌', '寫幾句你的工作和客人，之後的 AI 指令會自動帶入。不寫也能用。', function () { growthTask = 'profile'; showPage('growth'); renderGrowth(); }],
+    ['操作時出現問題，想回報', '回報 問題 錯誤 壞掉 沒反應 客服 Email 聯絡', '寫一兩句遇到的狀況，系統資訊會自動附上，不含客人資料。', function () { helpTab('report'); return true; }],
     ['我要刪掉示範資料', '示範 刪除 結束 體驗 假資料', '按最上面黃色條的「結束體驗」，示範資料會清掉，你自己的資料不會動。', function () { goSet(setCard('demo')); }]
   ];
   function helpRender() {
     var q = ($('helpQ').value || '').replace(/\s+/g, ''), chars = q.replace(/[我要想的了嗎呢啊怎麼如何？?，,。]/g, '').split('');
     var list = HELP.map(function (h, i) { var t = h[0] + h[1], sc = 0; chars.forEach(function (c) { if (t.indexOf(c) >= 0) sc++; }); if (q && t.indexOf(q) >= 0) sc += 5; return { h: h, i: i, sc: sc }; })
       .filter(function (x) { return !chars.length || x.sc > 0; }).sort(function (a, b) { return b.sc - a.sc || a.i - b.i; });
-    $('helpList').innerHTML = list.length ? list.slice(0, q ? 6 : HELP.length).map(function (x) { return '<button type="button" class="help-it" data-help="' + x.i + '"><b>' + esc(x.h[0]) + '</b><span>' + esc(x.h[2]) + '</span></button>'; }).join('') : '<div class="muted">找不到相近的，換個說法試試，或用下面的按鈕回報。</div>';
+    $('helpList').innerHTML = list.length ? list.slice(0, q ? 6 : HELP.length).map(function (x) { return '<button type="button" class="help-it" data-help="' + x.i + '"><b>' + esc(x.h[0]) + '</b><span>' + esc(x.h[2]) + '</span></button>'; }).join('') : '<div class="muted">找不到相近的，換個說法試試，或按下面的「回報使用問題」。</div>';
   }
-  function openHelp() { $('helpQ').value = ''; $('helpReportOut').innerHTML = ''; $('helpVer').textContent = 'Judy Notes 版本 v' + JN_VERSION; helpRender(); $('helpModal').classList.add('on'); }
+  function helpTab(t) {
+    document.querySelectorAll('#helpModal .help-seg [data-helptab]').forEach(function (b) { var on = b.getAttribute('data-helptab') === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    $('helpFind').style.display = t === 'find' ? '' : 'none'; $('helpRep').style.display = t === 'report' ? '' : 'none';
+    if (t === 'report') { $('helpReportOut').innerHTML = ''; hrUpd(); }
+  }
+  function openHelp(tab) {
+    $('helpQ').value = ''; $('helpReportOut').innerHTML = ''; $('helpVer').textContent = 'Judy Notes 版本 v' + JN_VERSION;
+    // 開啟當下先記住頁面和視窗（之後切到回報分頁時才不會變成「使用協助」）
+    var pg = document.querySelector('.page.on'), mo = [].slice.call(document.querySelectorAll('.modal.on')).filter(function (m) { return m.id !== 'helpModal'; }).pop();
+    hrCtx = { page: pg ? pg.id : '', modal: mo ? mo.id : '' };
+    if (!$('hrOrder').value) { var lic = getLicense(); if (lic) $('hrOrder').value = '序號後 4 碼：' + lic.replace(/[^A-Z0-9]/gi, '').slice(-4); }
+    helpRender(); helpTab(tab === 'report' ? 'report' : 'find'); $('helpModal').classList.add('on');
+  }
+  var hrCtx = { page: '', modal: '' };
+  function hrDevice() {
+    var u = navigator.userAgent || '', dev = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? 'iPad' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : '其他';
+    var br = /Line\//.test(u) ? 'LINE 內建瀏覽器' : /FBAN|FBAV|Instagram/.test(u) ? 'FB/IG 內建瀏覽器' : /Edg\//.test(u) ? 'Edge' : /CriOS|Chrome\//.test(u) ? 'Chrome' : /FxiOS|Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : '其他';
+    var v = (u.match(/(?:OS |Android |Version\/|Chrome\/|CriOS\/)(\d+)/) || [])[1] || '';
+    return dev + '・' + br + (v ? ' ' + v : '');
+  }
   function closeHelp() { $('helpModal').classList.remove('on'); }
+  // v3.6.9：回報內容＝使用者自己填的兩欄＋固定格式的系統資訊（不含客人資料、視窗標題、錯誤訊息文字）
   function reportText() {
-    var pg = document.querySelector('.page.on'), mo = [].slice.call(document.querySelectorAll('.modal.on')).filter(function (m) { return m.id !== 'helpModal'; }).pop(), mt = '';
-    if (mo) { var h = mo.querySelector('h2'); mt = (h ? h.textContent : mo.id).split('：')[0].trim() + '（' + mo.id + '）'; }
-    var c = realCounts();
-    return ['Judy Notes 問題回報', '版本：v' + JN_VERSION, '時間：' + new Date().toLocaleString('zh-TW'), '目前頁面：' + (pg ? PAGE_NAME[pg.id] || pg.id : '—'), '開著的視窗：' + (mt || '沒有'), '最後點的按鈕代號：' + (jnLast || '—'),
-      '最近的錯誤：' + (jnErrs.length ? jnErrs.join('｜') : '沒有'), '示範模式：' + (hasDemo() ? '是' : '否'), '資料筆數（只有數量）：客人 ' + c.cust + '、預約 ' + c.appt + '、收支 ' + c.money + '、客人問題與素材 ' + c.note,
-      '螢幕：' + window.innerWidth + '×' + window.innerHeight + '，文字大小 ' + (((S().display || {}).fontScale) || 1), '瀏覽器：' + navigator.userAgent, '', '我遇到的狀況（請用一兩句話寫）：'].join('\n');
+    var d = new Date(), pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    return ['【Judy Notes 使用問題回報】', '序號後 4 碼或訂單編號：' + (($('hrOrder').value || '').trim() || '（未填）'), '狀況：' + (($('hrDesc').value || '').trim() || '（未填）'), '',
+      '— 系統資訊（自動產生）—', '版本：v' + JN_VERSION, '時間：' + d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()),
+      '頁面：' + (hrCtx.page ? (PAGE_NAME[hrCtx.page] || '') + '（' + hrCtx.page + '）' : '—'), '開著的視窗代號：' + (hrCtx.modal || '沒有'), '最後點的功能代號：' + (jnLast || '—'),
+      '錯誤代號：' + (jnErrs.length ? jnErrs.join('、') : '沒有'), '裝置／瀏覽器：' + hrDevice() + '，畫面寬 ' + window.innerWidth, '示範模式：' + (hasDemo() ? '是' : '否')].join('\n');
   }
+  function hrUpd() { $('hrPrev').value = reportText(); }
+  $('hrOrder').addEventListener('input', hrUpd); $('hrDesc').addEventListener('input', hrUpd);
+  $('helpModal').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-helptab]'); if (b) helpTab(b.getAttribute('data-helptab')); });
+  $('hrMail').addEventListener('click', function () {
+    var t = reportText();
+    if (!SUPPORT_EMAIL) { $('helpReportOut').innerHTML = '<div class="info-box">目前還沒有設定客服 Email。請按「複製回報內容」，貼到 Judy Notes 官方 LINE。</div>'; return; }
+    location.href = 'mailto:' + SUPPORT_EMAIL + '?subject=' + encodeURIComponent('Judy Notes 使用問題回報（v' + JN_VERSION + '）') + '&body=' + encodeURIComponent(t);
+    $('helpReportOut').innerHTML = '<div class="info-box">已嘗試開啟 Email。內容已經填好，<b>要在 Email 裡按「寄出」才算送出</b>。沒有出現 Email 畫面的話，請改用「複製回報內容」。</div>';
+  });
   $('helpQ').addEventListener('input', helpRender);
   $('helpClose').addEventListener('click', closeHelp);
   $('helpList').addEventListener('click', function (e) { var b = e.target.closest('[data-help]'); if (!b) return; var h = HELP[+b.getAttribute('data-help')]; var kept = h[3](); if (!kept) closeHelp(); });
-  $('helpReport').addEventListener('click', function () { var t = reportText(); copyText(t, function (ok) { $('helpReportOut').innerHTML = ok ? '<div class="next-box" style="text-align:left"><div class="nb-t">✅ 已複製</div>下一步：打開 LINE，貼給賣你這個工具的人，再用一兩句話說你遇到什麼。</div>' : '<textarea readonly style="min-height:160px">' + esc(t) + '</textarea><div class="meta">沒辦法自動複製，請長按上面的文字自己複製。</div>'; }); });
+  $('helpReport').addEventListener('click', function () { var t = reportText(); copyText(t, function (ok) { $('helpReportOut').innerHTML = ok ? '<div class="next-box" style="text-align:left"><div class="nb-t">✅ 回報內容已複製（還沒送出）</div>' + (SUPPORT_EMAIL ? '貼到 Email 寄給 ' + esc(SUPPORT_EMAIL) + '，或' : '') + '貼到 Judy Notes 官方 LINE 傳送。</div>' : '<textarea readonly style="min-height:160px">' + esc(t) + '</textarea><div class="meta">沒辦法自動複製，請長按上面的文字自己複製。</div>'; }); });
   // v3.2：我想介紹服務——從已經設定的服務直接做成介紹（AI 指令會帶入服務名稱、價格與時間）
   function panelSvc() {
     var svcs = S().services.filter(function (x) { return x.active !== false && !x.archived; });
@@ -8119,17 +8409,17 @@
     var rest = PROFILE_F.filter(function (x) { return !grouped[x[0]]; }).map(function (x) { return x[0]; });
     var groups = PROFILE_GROUPS.concat(rest.length ? [['其他', rest]] : []);
     return '<section class="card full"><h2>讓 AI 認識我</h2>' +
-      '<h3 style="margin-top:0">你的 AI 認識你的工作嗎？</h3><div class="g-opts">' + [['memory', 'AI 已經很了解我的工作'], ['scratch', 'AI 還不太認識我'], ['unsure', '不確定，想先問問看']].map(function (x) { return '<button type="button" class="g-opt' + (mode === x[0] ? ' on' : '') + '" data-gmode="' + x[0] + '" aria-pressed="' + (mode === x[0]) + '">' + x[1] + (mode === x[0] ? '<span class="sel">✓ 已選</span>' : '') + '</button>'; }).join('') + '</div>' +
-      (mode === 'unsure' ? '<div class="info-box">先問問看你的 AI 知道哪些事，再決定要不要補資料。<div class="tb" style="margin-top:6px">' + aiBtn(' data-gai="check"', '取得背景確認指令') + '</div></div>' : '') +
-      (mode === 'memory' ? '<div class="info-box">很好，優先用 AI 已經知道的資訊就好，不需要重新填寫。指令會請 AI 先整理它知道的事，分清楚事實、推測和缺少的資料；它不一定記得所有過去的對話。下面只在 AI 不知道的地方補一兩句。</div>' : '') +
-      (mode === 'scratch' ? '<div class="info-box">指令會附上你在下面填的背景。<b>不用全部填完</b>，先填你最常用到的一兩組；沒填的地方，AI 會先用一般情況寫，並標出來讓你確認。</div>' : '') +
-      '<p class="note">都是選填，需要時再展開。AI 回答裡值得保留的內容，可以在 AI 指令視窗的第 3 步存回這裡，不用自己重打。<b>不會放客人的姓名、電話、LINE 或生日。</b></p>' +
-      '<h3>內容偏好<span class="opt">（會自動用在所有內容指令；單次製作時還是可以暫時不同）</span></h3><div class="chips">' + [['noface', '🙈 我不露臉'], ['novideo', '📵 不擅長拍影片']].map(function (x) { return '<button type="button" data-gpref="' + x[0] + '" class="' + (prefOn(x[0]) ? 'on' : '') + '" aria-pressed="' + prefOn(x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
-      '<div class="kv" style="margin:8px 0"><span>服務項目與目前價格</span><b>自動帶入（' + S().services.filter(function (x) { return !x.archived && x.active !== false; }).length + ' 項）</b></div>' +
-      (function () { var sto = extra.settings.studio || {}, l = [['name', '工作室名稱'], ['rules', '預約前注意事項'], ['care', '服務後照護說明']].filter(function (x) { return (sto[x[0]] || '').trim(); }).map(function (x) { return x[1]; }); return '<div class="kv" style="margin:8px 0"><span>設定裡的工作室資訊</span><b>' + (l.length ? '自動帶入：' + esc(l.join('、')) : '還沒填，不影響使用') + '</b></div>'; })() +
+      '<h3 style="margin-top:0">你的 AI 認識你的工作嗎？</h3><div class="g-opts">' + [['memory', 'AI 已經很了解我的工作'], ['scratch', 'AI 還不太認識我'], ['unsure', '不確定，先問問 AI']].map(function (x) { return '<button type="button" class="g-opt' + (mode === x[0] ? ' on' : '') + '" data-gmode="' + x[0] + '" aria-pressed="' + (mode === x[0]) + '">' + x[1] + (mode === x[0] ? '<span class="sel">✓ 已選</span>' : '') + '</button>'; }).join('') + '</div>' +
+      (mode === 'unsure' ? '<div class="info-box">先確認 AI 知道哪些事，再決定要補什麼。<div class="tb" style="margin-top:6px">' + aiBtn(' data-gai="check"', '取得背景確認指令') + '</div></div>' : '') +
+      (mode === 'memory' ? '<div class="info-box">只補充 AI 還不知道的事，不用重新介紹自己。</div>' : '') +
+      (mode === 'scratch' ? '<div class="info-box">在這裡記一次，之後的 AI 指令就能帶入。</div>' : '') +
+      '<p class="note">有需要再補充，不填也能使用。請不要寫客人的姓名、電話、LINE 或生日。</p>' +
+      '<h3>內容偏好</h3><div class="chips">' + [['noface', '🙈 我不露臉'], ['novideo', '📵 不擅長拍影片']].map(function (x) { return '<button type="button" data-gpref="' + x[0] + '" class="' + (prefOn(x[0]) ? 'on' : '') + '" aria-pressed="' + prefOn(x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="kv" style="margin:8px 0"><span>服務項目</span><b>已連結你的 ' + S().services.filter(function (x) { return !x.archived && x.active !== false; }).length + ' 項服務，需要時自動帶入。</b></div>' +
+      (function () { var sto = extra.settings.studio || {}, l = [['name', '工作室名稱'], ['rules', '預約規則'], ['care', '通用照護說明']].filter(function (x) { return (sto[x[0]] || '').trim(); }).map(function (x) { return x[1]; }); return '<div class="kv" style="margin:8px 0"><span>設定裡的工作室資訊</span><b>' + (l.length ? '自動帶入：' + esc(l.join('、')) : '還沒填') + '</b></div>'; })() +
       groups.map(function (g, gi) {
         var n = g[1].filter(function (k) { return (pf[k] || '').trim(); }).length;
-        return '<details class="grp g-pf" data-gpfgrp="' + gi + '"' + (growthProfOpen[gi] ? ' open' : '') + '><summary>' + esc(g[0]) + '<span class="meta">　' + (n ? '已寫 ' + n + ' 項，會自動帶入' : '選填，可以跳過') + '</span></summary>' + g[1].map(field).join('') + '</details>';
+        return '<details class="grp g-pf" data-gpfgrp="' + gi + '"' + (growthProfOpen[gi] ? ' open' : '') + '><summary>' + esc(g[0]) + '<span class="meta">　' + (n ? '已寫 ' + n + ' 項' : '') + '</span></summary>' + g[1].map(field).join('') + '</details>';
       }).join('') + '</section>';
   }
   function panelResults() {
@@ -8212,7 +8502,7 @@
       if (!opt.services) { var svn = S().services.filter(function (x) { return !x.archived && x.active !== false; }).map(function (x) { return x.name; }); if (svn.length) lines.push('・我做的服務：' + anonymize(svn.slice(0, 12).join('、')) + '（只是讓你知道我的範圍）'); }
       b.push('【我的事業背景】\n' + (lines.length ? lines.join('\n') : '（還沒有填寫。先專注在這次的題目，不用問我背景）'));
       // v3.6.4：「設定與備份」裡已經填過的工作室資訊，不用再跟 AI 講一次
-      var sto = extra.settings.studio || {}, sl = [['name', '工作室名稱'], ['rules', '預約前注意事項'], ['care', '服務後照護說明']].filter(function (x) { return (sto[x[0]] || '').trim(); }).map(function (x) { return '・' + x[1] + '：' + anonymize(String(sto[x[0]]).trim()); });
+      var sto = extra.settings.studio || {}, sl = [['name', '工作室名稱'], ['rules', '預約規則'], ['care', '通用照護說明']].filter(function (x) { return (sto[x[0]] || '').trim(); }).map(function (x) { return '・' + x[1] + '：' + anonymize(String(sto[x[0]]).trim()); });
       if (sl.length) b.push('【我的工作室資訊（來自我的設定，可以直接引用）】\n' + sl.join('\n'));
     }
     if (opt.services) { var sv = S().services.filter(function (x) { return !x.archived && x.active !== false; }); b.push('【服務項目與目前價格】\n' + (sv.length ? sv.map(function (x) { return '・' + x.name + ' ' + money(x.price) + (x.minutes ? '，約 ' + x.minutes + ' 分鐘' : ''); }).join('\n') : '（還沒有設定）')); }
@@ -8553,7 +8843,7 @@
       });
       if (er2) { $('aiSaveMsg').innerHTML = '<div class="disc">' + esc(er2) + '</div>'; return; }
       closeTool(); renderAll();
-      var shk = d === 'note' ? 'ai' : d.indexOf('tpl:') === 0 ? 'tpl' : d.indexOf('profile:') === 0 ? 'prof' : '', shd = shelfData().find(function (x) { return x.k === shk; });
+      var shk = d === 'note' ? notePurpose(ops.notes[ops.notes.length - 1]) : d.indexOf('tpl:') === 0 ? 'reply' : d.indexOf('profile:') === 0 ? 'prof' : '', shd = shelfData().find(function (x) { return x.k === shk; });
       toast('已存進書房' + (shd ? '的「' + shd.short + '」，現在有 ' + shd.n + ' ' + shd.unit : '「' + DEST_LABEL(d) + '」') + '。\n之後在「我存的內容」可以搜尋、複製、修改。', true, { label: '看書架', fn: function () { showShelf(shk); } });
     }
     if (e.target.id === 'aiUsed') {
@@ -8808,6 +9098,7 @@
   });
   $('openSetup').addEventListener('click', function () { openSetup(); });
   $('hdrStudio').addEventListener('click', function () { openHelp(); });
+  $('setReport').addEventListener('click', function () { openHelp('report'); });
   $('hdrUndo').addEventListener('click', doUndo);
 
   // ===== 示範資料 =====
@@ -9580,12 +9871,17 @@
     function one() { if (next >= list.length) return; var n = list[next++]; icLoad(n, function () { setTimeout(one, 30); }); }
     one(); one(); one();
   }
-  function lampDraw() {
-    if (icPending) return;
-    var n = FORTUNES.length, pool = [], i;
+  // v3.6.9：挑牌時，9 張牌背在打開時就各自對應一張不重複的牌；點哪一張就翻開那一張
+  function lampPool() {
+    var n = FORTUNES.length, pool = [];
     for (var k = 0; k < n; k++) if (!lampSeen[k] && k !== lampLast) pool.push(k);
-    if (!pool.length) { lampSeen = {}; for (k = 0; k < n; k++) if (k !== lampLast) pool.push(k); }
-    i = pool[Math.floor(Math.random() * pool.length)];
+    if (pool.length < 9) { lampSeen = {}; pool = []; for (k = 0; k < n; k++) if (k !== lampLast) pool.push(k); }
+    return pool;
+  }
+  var lampFanCards = [];
+  function lampDraw(forced) {
+    if (icPending) return;
+    var pool = lampPool(), i = typeof forced === 'number' && forced >= 0 ? forced : pool[Math.floor(Math.random() * pool.length)];
     lampSeen[i] = true; lampLast = i; lampCur = i;
     var reduce = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || !!G().lampNoAnim;
     $('lampFan').style.display = 'none';
@@ -9597,28 +9893,27 @@
     var shown = false, show = function () { if (shown) return; shown = true; icPending = false; $('lampDraw').removeAttribute('aria-busy'); $('lampIll').classList.remove('wait'); renderLamp(); };
     icLoad(i + 1, show); setTimeout(show, 4000);
   }
-  $('lampDraw').addEventListener('click', lampDraw);
+  $('lampDraw').addEventListener('click', function () { lampDraw(-1); });
   $('lampPickBtn').addEventListener('click', function () {
-    var f = $('lampFan'), n = 9; lampCur = -1; renderLamp();
+    var f = $('lampFan'), n = 9, pool = lampPool(); lampCur = -1; renderLamp();
+    lampFanCards = [];
+    while (lampFanCards.length < n && pool.length) lampFanCards.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
     f.innerHTML = '<div class="meta" style="width:100%">憑感覺點一張就好：</div>' + Array.apply(null, Array(n)).map(function (x, i) { return '<button type="button" class="ic-fc" data-lampfan="' + i + '" aria-label="第 ' + (i + 1) + ' 張牌背" style="--r:' + ((i - (n - 1) / 2) * 5) + 'deg">' + IC_BACK + '</button>'; }).join('');
     f.style.display = ''; f.scrollIntoView({ block: 'nearest' });
   });
-  $('lampFan').addEventListener('click', function (e) { var b = e.target.closest('[data-lampfan]'); if (b) lampDraw(); });
+  $('lampFan').addEventListener('click', function (e) { var b = e.target.closest('[data-lampfan]'); if (b) { var fi = lampFanCards[+b.getAttribute('data-lampfan')]; lampDraw(fi == null ? -1 : fi); } });
   $('lampNoAnim').addEventListener('change', function () { var v = this.checked; commit(function () { G().lampNoAnim = v; }); });
-  $('lampIll').addEventListener('click', lampDraw);
+  $('lampIll').addEventListener('click', function () { lampDraw(-1); });
   $('lampOut').addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('[data-lamp]') : null; if (!b) return;
     var k = b.getAttribute('data-lamp');
-    if (k === 'again') { lampDraw(); var a = document.querySelector('#lampOut [data-lamp="again"]'); if (a) a.focus(); }
+    if (k === 'again') { lampDraw(-1); var a = document.querySelector('#lampOut [data-lamp="again"]'); if (a) a.focus(); }
     else if (k === 'close') { lampCur = -1; renderLamp(); $('lampDraw').focus(); }
     else if (k === 'copy') {
       var txt = lampText(FORTUNES[lampCur], lampCur);
-      var done = function () { toast('已複製這張靈感牌', false); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function () { fallbackCopy(txt); done(); });
-      else { fallbackCopy(txt); done(); }
+      copyText(txt, function (ok) { toast(ok ? '已複製這張靈感牌' : '這個瀏覽器沒辦法自動複製。請長按牌上的文字，自己選取後複製。', false); });
     }
   });
-  function fallbackCopy(t) { var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (er) { } document.body.removeChild(ta); }
   $('lampHide').addEventListener('click', function () {
     var e = commit(function () { extra.settings.features.lamp = false; });
     if (e) return alert(e);
@@ -9742,11 +10037,12 @@
     $('hConflict').innerHTML = cf.length ? '<div class="warn" style="display:block"><b>有 ' + cf.length + ' 筆已約好的預約和目前的營業安排不合：</b>' + cf.map(function (x) { return '<div class="cf-row">' + esc(x.text) + '<div class="tb" style="margin-top:4px"><button type="button" class="btn-sm" data-msg="appt" data-aid="' + esc(x.id) + '">💬 聯絡客人</button><button type="button" class="btn-sm" data-aact="edit" data-aid="' + esc(x.id) + '">📅 改期／取消</button></div></div>'; }).join('') + '<div style="margin-top:6px">需要確認：客人那天還能不能來、要不要改時間。系統<b>不會</b>自動取消或改期；如果你決定照常營業，也可以把那天改回營業。</div></div>' : '';
     if (both.length) $('hConflict').insertAdjacentHTML('beforeend', '<div class="warn" style="display:block">' + both.map(function (d) { return esc(dtText(d)); }).join('、') + ' 同時設了休假和特別時間，目前以<b>休假</b>為準。要營業的話，在下面「設成休假的日期」按 ✕ 取消休假。</div>');
     var st = extra.settings.studio || {};
-    ['stName', 'stAddr', 'stRules', 'stCare'].forEach(function (id) { if (document.activeElement !== $(id)) $(id).value = st[{ stName: 'name', stAddr: 'address', stRules: 'rules', stCare: 'care' }[id]] || ''; });
+    ['stName', 'stRules', 'stCare'].forEach(function (id) { if (document.activeElement !== $(id)) $(id).value = st[{ stName: 'name', stRules: 'rules', stCare: 'care' }[id]] || ''; });
+    if (!$('adBox').contains(document.activeElement)) renderAddr();
     renderTplList();
   }
   // v3.6.4：訊息模板的「實際樣子」預覽（王小明是假資料，只用來示範）
-  var TPL_SAMPLE = { '客人': '王小明', '日期': '12/04（四）', '時間': '14:00', '服務': '全身舒壓', '服務時間': '60', '價格': '全身舒壓 NT$1,480', '尾款': 'NT$500', '回訪服務': '全身舒壓', '回訪日期': '12/18（四）', '可預約時間': '12/05（五）10:00、15:00', '常見問題回答': '（你的常見問題）' };
+  var TPL_SAMPLE = { '客人': '王小明', '日期': '12/04（五）', '時間': '14:00', '服務': '全身舒壓', '服務時間': '60', '價格': '全身舒壓 NT$1,480', '尾款': 'NT$500', '回訪服務': '全身舒壓', '回訪日期': '12/18（五）', '可預約時間': '12/05（六）10:00、15:00', '常見問題回答': '（你的常見問題）' };
   function tplPreviewHtml(tpl) {
     var st = extra.settings.studio || {}, sample = Object.assign({}, TPL_SAMPLE, { '地址': st.address || '（你的地址）', '工作室': st.name || '（你的工作室名稱）', '注意事項': st.rules || '（你的注意事項）', '照護說明': st.care || '（你的照護說明）' });
     return esc(tpl).replace(/\{([^{}]+)\}/g, function (m0, k) { return k in sample ? '<span class="tpl-auto">' + esc(sample[k]) + '</span>' : m0; });
@@ -9827,7 +10123,8 @@
     setTimeout(function () { var cell = date ? document.querySelector('#hCalBox [data-hcal="' + date + '"]') : null; (cell || hc).scrollIntoView({ block: 'center' }); if (cell && !cell.disabled) cell.focus(); }, 30);
   }
   $('msgCard').addEventListener('change', function (e) {
-    var k = { stName: 'name', stAddr: 'address', stRules: 'rules', stCare: 'care' }[e.target.id]; if (!k) return;
+    if ($('adBox').contains(e.target)) { saveAddr(); return; }
+    var k = { stName: 'name', stRules: 'rules', stCare: 'care' }[e.target.id]; if (!k) return;
     var v = e.target.value.trim(), er = commit(function () { extra.settings.studio = extra.settings.studio || {}; extra.settings.studio[k] = v; });
     if (er) alert(er); else { toast('已儲存工作室資訊', true); document.querySelectorAll('#msgTplList .tpl-prev[data-tk]').forEach(function (el) { el.innerHTML = tplPreviewHtml(msgTpl(el.getAttribute('data-tk'))); }); }
   });
@@ -9911,6 +10208,7 @@
   $('toggleUsed').addEventListener('click', function () { showUsedIdeas = !showUsedIdeas; renderNotes(); });
 
   // ===== 啟動：預設進入「今天的工作」 =====
+  try { storeChars = [K_REC, K_EXT, K_OPS].reduce(function (a, k) { return a + (localStorage.getItem(k) || '').length; }, 0); } catch (e) { }
   setWarn();
   resetForm();
   renderAll();
@@ -9921,7 +10219,7 @@
     var tc = toolCtx; if (!tc) return;
     var g = function (sel) { return e.target.closest(sel); };
     if (tc.type === 'msg') {
-      var kb = g('[data-msgk]'); if (kb) { tc.key = kb.getAttribute('data-msgk'); renderMsg(); return; }
+      var kb = g('[data-msgk]'); if (kb) { tc.key = kb.getAttribute('data-msgk'); tc.once = {}; renderMsg(); return; }
       if (e.target.id === 'msgMoreBtn') { document.querySelectorAll('#msgKeys .more-k').forEach(function (b) { b.style.display = ''; }); show('msgMoreBtn', false); return; }
       if (e.target.id === 'msgStSave') {
         var vals = {}; document.querySelectorAll('[data-msgst]').forEach(function (el) { if (el.value.trim()) vals[el.getAttribute('data-msgst')] = el.value.trim(); });
@@ -9930,10 +10228,19 @@
         if (ers) { alert(ers); return; }
         if (typeof renderSettings === 'function') renderSettings(); renderMsg(); return;
       }
-      var mp = g('[data-msgpick]'); if (mp) { tc.pick = tc.pick || {}; tc.pick[tc.key === 'follow' ? 'follow' : (tc.key === 'intro' ? 'svc' : tc.key)] = mp.getAttribute('data-msgpick'); renderMsg(); return; }
+      var mp = g('[data-msgpick]'); if (mp) { tc.pick = tc.pick || {}; tc.pick[tc.key === 'follow' ? 'follow' : (tc.key === 'intro' ? 'svc' : tc.key)] = mp.getAttribute('data-msgpick'); tc.once = {}; renderMsg(); return; }
       var mna = g('[data-msgnewappt]'); if (mna) { var ncid = mna.getAttribute('data-msgnewappt'); closeTool(); openVisit('new', null, ncid); return; }
-      if (e.target.id === 'msgCopy' && /【請補：/.test($('msgText').value) && !tc.forceCopy) { $('msgAfter').innerHTML = '<div class="warn" style="display:block">訊息裡還有【請補】沒改。先改掉再複製，客人才不會看到。<div class="tb" style="margin-top:6px"><button type="button" class="btn-sm" id="msgForce">還是要複製</button></div></div>'; $('msgAfter').scrollIntoView({ block: 'nearest' }); return; }
-      if (e.target.id === 'msgForce') { tc.forceCopy = true; $('msgCopy').click(); tc.forceCopy = false; return; }
+      if (e.target.id === 'msgCopy' && (/【請補：/.test($('msgText').value) || !$('msgText').value.trim())) { msgCopyState(); return; }
+      if (g('[data-msgfollast]')) { tc.pick = tc.pick || {}; tc.pick.followLast = 1; renderMsg(); return; }
+      if (g('[data-msgcaregen]')) { var gc = ((extra.settings.studio || {}).care || '').trim(); document.querySelectorAll('[data-msgcare]').forEach(function (el) { if (!el.value.trim()) el.value = gc; }); return; }
+      if (g('[data-msgcareonce]') || g('[data-msgcaresave]')) {
+        var parts = [], save = {}, els = document.querySelectorAll('[data-msgcare]');
+        els.forEach(function (el) { var v = el.value.trim(), sid = el.getAttribute('data-msgcare'); if (!v) return; save[sid] = v; var sv = sid ? getService(sid) : null; parts.push((els.length > 1 && sv ? '【' + sv.name + '】\n' : '') + v); });
+        if (!parts.length) { alert('還沒有填照護說明'); return; }
+        if (g('[data-msgcaresave]')) { var erc = commit(function () { Object.keys(save).forEach(function (sid) { var sv = getService(sid); if (sv) sv.care = save[sid]; }); }); if (erc) { alert(erc); return; } tc.once = tc.once || {}; delete tc.once.care; }
+        else { tc.once = tc.once || {}; tc.once.care = parts.join('\n'); }
+        renderMsg(); return;
+      }
       if (e.target.id === 'msgCopy') { copyText($('msgText').value, function (ok) { msgAfterCopy(ok); if (!ok) toast('無法自動複製，請手動複製', false); var ma = $('msgAfter'); if (ma) ma.scrollIntoView({ block: 'nearest' }); }); return; }
       var dn = g('[data-msgdone]');
       if (dn) {
@@ -9958,6 +10265,7 @@
       var sg = g('[data-slotgo]'); if (sg) { var gd = sg.getAttribute('data-slotgo'); closeTool(); openHoursFor(isDate(gd) ? gd : ''); return; }
     }
   });
+  $('toolBody').addEventListener('input', function (e) { if (e.target.id === 'msgText') msgCopyState(); });
   $('toolBody').addEventListener('change', function (e) {
     if (e.target.id === 'msgCust' && toolCtx && toolCtx.type === 'msg') { toolCtx.cid = e.target.value; toolCtx.ctx = Object.assign({}, toolCtx.ctx, { cid: e.target.value }); toolCtx.pick = {}; renderMsg(); return; }
     var tc = toolCtx; if (!tc || tc.type !== 'slot') return;
@@ -9967,7 +10275,7 @@
   document.addEventListener('click', function (e) {
     var mb = e.target.closest('[data-msg]'); if (!mb) return;
     var k = mb.getAttribute('data-msg'), aid = mb.getAttribute('data-aid') || '', cid = mb.getAttribute('data-cid') || '', a = aid ? getAppt(aid) : null;
-    if (k === 'appt') openMsg({ apptId: aid, keys: a && a.status === 'done' ? (visitOutstanding(a) > 0 ? ['balance', 'care'] : ['care']) : ['confirm', 'remind', 'prep', 'resched', 'late', 'cancel'] });
+    if (k === 'appt') openMsg({ apptId: aid, keys: !a ? ['confirm'] : a.status === 'done' ? (visitOutstanding(a) > 0 ? ['balance', 'care'] : ['care']) : a.status === 'cancelled' ? ['cancel'] : ['confirm', 'remind', 'prep'].concat(a.date === todayStr() ? ['late'] : [], reschedCount(a) ? ['resched'] : []) });
     else if (k === 'remind') openMsg({ apptId: aid, keys: ['remind', 'prep'], remindIds: mb.getAttribute('data-ids').split(',') });
     else if (k === 'follow') { var c = getCust(cid), f = c ? followList(c).find(function (x) { return x.key === mb.getAttribute('data-fkey'); }) : null; openMsg({ cid: cid, keys: ['follow'], followKey: mb.getAttribute('data-fkey'), followLabel: f ? f.label.replace(/ ?回訪$/, '') : '', followDate: f ? f.date : '' }); }
     else if (k === 'balance') openMsg({ apptId: aid, keys: ['balance'] });
