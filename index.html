@@ -891,6 +891,16 @@
   #modal { z-index: 22; }
   #uiDlg { z-index: 40; align-items: center; } /* v2.6：設定視窗可以疊在預約、工具畫面上，補完設定再回原畫面 */
   .modal.on { display: flex; }
+  .help-it { display: block; width: 100%; text-align: left; border: 1px solid #e3ddcd; background: #fbfaf5; border-radius: 12px; padding: 10px 12px; margin: 6px 0; font-size: inherit; }
+  .help-it b { display: block; }
+  .help-it span { color: #5a5446; }
+  .set-kiosk button { min-height: 64px; }
+  .set-grp-h { margin: 22px 4px 6px; font-size: calc(17rem / 16 * var(--fs)); color: #4a5530; }
+  .wp-ask { font-weight: 700; font-size: calc(19rem / 16 * var(--fs)); text-align: center; margin: 4px 0 2px; }
+  .wp-ask small { display: block; font-weight: 400; color: #6b6658; font-size: .8em; margin-top: 2px; }
+  .wp-kiosk { width: 100%; }
+  .g-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+  .g-row-t { width: 100%; font-weight: 600; color: #5a5446; }
   /* v3.6.6：點餐機式「下一步」與發文入口 */
   .post-hero { border: 1.5px solid var(--g, #5a6b3a); border-radius: 16px; padding: 16px; margin: 0 0 14px; background: #fbfaf5; }
   .post-hero .ph-t { font-weight: 700; font-size: calc(18rem / 16 * var(--fs)); }
@@ -1051,13 +1061,20 @@
       <li><span class="wp-ic"><img data-brand="st_envelope" alt=""></span><span>從客人的問題找到行銷方向</span></li>
     </ul>
     <div class="wp-actions" id="wpFirstBtns">
-      <button type="button" class="wp-btn main" id="suWStart">設定我的工作室</button>
-      <button type="button" class="wp-btn" id="suWDemo">先看看示範工作室<small>不用輸入自己的資料</small></button>
-      <button type="button" class="wp-link" id="suWSkip">先跳過，直接使用</button>
+      <div class="wp-ask">今天想先做哪一件？<small>不用先設定，用到的資料再問你。</small></div>
+      <div class="kiosk wp-kiosk">
+        <button type="button" data-wgo="money"><span class="k-ic">💵</span>記一筆收支<small>收到的、花掉的錢</small></button>
+        <button type="button" data-wgo="appt"><span class="k-ic">📅</span>記一筆預約<small>誰、哪天、做什麼</small></button>
+        <button type="button" data-wgo="post"><span class="k-ic">✍️</span>今天想發文<small>給你題目和草稿</small></button>
+        <button type="button" data-wgo="note"><span class="k-ic">🙋</span>記下客人問的事<small>之後變成發文題材</small></button>
+      </div>
+      <button type="button" class="wp-btn" id="suWDemo">先看看示範工作室<small>虛構資料，看完一鍵清除</small></button>
+      <button type="button" class="wp-link" id="suWStart">已經準備好價目表？一次設定工作室</button>
+      <button type="button" class="wp-link" id="suWSkip">先逛逛</button>
     </div>
     <div class="wp-actions" id="wpReviewBtns" style="display:none">
       <button type="button" class="wp-btn main" id="wpBack2">返回營運首頁</button>
-      <button type="button" class="wp-btn" id="wpRevSetup">打開我的工作室設定</button>
+      <button type="button" class="wp-btn" id="wpRevSetup">一次設定工作室</button>
       <button type="button" class="wp-link" id="wpRevDemo">看看示範工作室（虛構資料，可一鍵清除）</button>
     </div>
     <div class="wp-foot">
@@ -1156,7 +1173,7 @@
 <div class="wrap">
   <header class="top">
     <div class="brand">Judy Notes<small>一人事業營運助手</small></div>
-    <div class="hdr-btns"><button type="button" class="hdr-undo" id="hdrUndo" style="display:none"></button><button class="btn-line" id="hdrStudio"><img class="hdr-ic" data-brand="st_notebook" alt="">我的工作室</button><button type="button" class="btn-line hdr-notice" id="hdrNotice">ⓘ 使用須知</button><button class="btn-line" data-page="settings">設定與備份</button></div>
+    <div class="hdr-btns"><button type="button" class="hdr-undo" id="hdrUndo" style="display:none"></button><button class="btn-line" id="hdrStudio">🔎 找功能</button><button type="button" class="btn-line hdr-notice" id="hdrNotice">ⓘ 使用須知</button><button class="btn-line" data-page="settings">設定與備份</button></div>
   </header>
   <div class="warn" id="storageWarn"></div>
   <div class="bak-remind" id="bakRemind" role="status">
@@ -1245,7 +1262,7 @@
 
     <section class="card" id="formCard">
       <h2 id="formTitle">新增紀錄</h2>
-      <p class="note" id="formHint" style="margin-top:0">有預約的客人，請在預約上按「完成服務・結帳」，收入會自動記好。這裡用來記其他收入和支出。</p>
+      <p class="note" id="formHint" style="margin-top:0">有預約的客人，在預約上按「完成服務・結帳」就會自動記好，這裡不用再記。</p>
       <div class="edit-tip" id="editTip" style="display:none">正在修改一筆紀錄，改好後按「更新」。</div>
       <div class="type-switch">
         <button type="button" data-type="income" class="income on">收入</button>
@@ -1411,7 +1428,7 @@
     <filter id="jnWash" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="3" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6"/><feGaussianBlur stdDeviation="0.6"/></filter>
   </defs></svg>
   <div class="page" id="page-assistant">
-    <div class="subtabs"><button class="on" data-page="assistant">哪裡可改善</button><button data-page="growth">獲客系統</button><button data-page="notes">客人與素材</button></div>
+    <div class="subtabs"><button class="on" data-page="assistant">哪裡可以改善</button><button data-page="growth">發文與回覆</button><button data-page="notes">客人問題與素材</button></div>
     <div class="post-hero-slot"></div>
     <section class="card">
       <h2>我的工作室哪裡可以改善？</h2>
@@ -1445,12 +1462,12 @@
     </section>
   </div>
 
-  <!-- ==================== 經營助手：客人需求與素材 ==================== -->
+  <!-- ==================== 經營助手：客人問題與素材 ==================== -->
   <div class="page" id="page-growth">
-    <div class="subtabs"><button data-page="assistant">哪裡可改善</button><button class="on" data-page="growth">獲客系統</button><button data-page="notes">客人與素材</button></div>
+    <div class="subtabs"><button data-page="assistant">哪裡可以改善</button><button class="on" data-page="growth">發文與回覆</button><button data-page="notes">客人問題與素材</button></div>
     <section class="card full">
       <div class="post-hero-slot"></div>
-      <h2>還可以做什麼？</h2>
+      <h2>現在想做的事</h2>
       <div id="gRec"></div>
       <div class="g-tasks" id="gTasks"></div>
       <div class="g-sublinks" id="gSubLinks"></div>
@@ -1460,7 +1477,7 @@
   </div>
 
   <div class="page" id="page-notes">
-    <div class="subtabs"><button data-page="assistant">哪裡可以改善？</button><button data-page="growth">我的獲客系統</button><button class="on" data-page="notes">客人需求與素材</button></div>
+    <div class="subtabs"><button data-page="assistant">哪裡可以改善</button><button data-page="growth">發文與回覆</button><button class="on" data-page="notes">客人問題與素材</button></div>
     <section class="card" id="noteFormCard">
       <h2 id="noteFormTitle">快速記下來</h2>
       <label for="nText" style="margin-top:0">想記什麼？ <span class="opt">（客人的原話最有用）</span></label>
@@ -1494,9 +1511,9 @@
 
   <!-- ==================== 設定與備份 ==================== -->
   <div class="page" id="page-settings">
-    <p class="note" style="margin-top:0">改名稱、價格或停用，只影響之後的新紀錄，已經存好的紀錄不會被改動。停用的項目不會出現在選單裡，隨時可以再啟用。<b>不用先設定完也能開始使用。</b></p>
+    <section class="card set-index"><h2 style="margin-top:0">要改哪一類？</h2><div class="kiosk set-kiosk" id="setIndex"></div><p class="meta" style="margin-bottom:0">不用全部設定也能用。改價格或名稱，只影響之後的新紀錄。</p></section>
     <section class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-      <div><b>🏠 我的工作室設定</b><div class="note">一次看服務、收費方式、付款、優惠和文字大小，可以只改其中一項。</div></div>
+      <div><b>🏠 一次設定工作室</b><div class="note">一次看服務、收費方式、付款、優惠和文字大小，可以只改其中一項。</div></div>
       <button class="btn-line" id="openSetup">打開</button>
     </section>
     <section class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px">
@@ -1521,8 +1538,8 @@
       <label class="check-row"><input type="checkbox" id="remindOn"> 預約提醒（在「還沒處理的事」提醒你聯絡快到的預約）</label>
       <div id="remindDaysWrap" style="margin-left:34px"><label for="remindDays" style="margin-top:0">提前幾天提醒？</label><select id="remindDays"><option value="1">前一天（預設）</option><option value="2">前兩天</option><option value="3">前三天</option></select>
       <div class="meta">只是畫面裡的待辦，不會自動傳 LINE 或簡訊給客人。</div></div>
-      <label class="check-row"><input type="checkbox" id="featNotes"> 顧客需求與素材</label>
-      <label class="check-row"><input type="checkbox" id="featGrowth"> 獲客系統與 AI 指令（經營助手裡的行銷功能）</label>
+      <label class="check-row"><input type="checkbox" id="featNotes"> 客人問題與素材</label>
+      <label class="check-row"><input type="checkbox" id="featGrowth"> 發文與回覆（AI 指令）</label>
       <label class="check-row"><input type="checkbox" id="featLamp"> 創業靈感牌（想找點靈感時抽一張牌卡，選用）</label>
       <label class="check-row feat-off"><input type="checkbox" disabled> 儲值（還沒有開發，之後的版本才會加入）</label>
     </section>
@@ -1593,7 +1610,7 @@
       </label>
       <input type="file" id="importFile" accept=".json,application/json" style="display:none">
       <div class="msg" id="dataMsg"></div>
-      <p class="note">備份檔包含：收支紀錄、基本設定、包堂與核銷、客人、預約、客人需求與素材。建議每週備份一次，存到<b>你自己的</b>雲端硬碟、iCloud 或寄到自己的信箱（只存在這台手機裡的話，手機遺失時備份也會一起不見）。備份檔裡有客人的姓名和電話，而且沒有加密，請不要傳到群組或傳給別人。<br>匯入還原會用備份檔<b>取代</b>目前全部資料，匯入前會先確認。</p>
+      <p class="note">備份檔包含：收支紀錄、基本設定、包堂與核銷、客人、預約、客人問題與素材。建議每週備份一次，存到<b>你自己的</b>雲端硬碟、iCloud 或寄到自己的信箱（只存在這台手機裡的話，手機遺失時備份也會一起不見）。備份檔裡有客人的姓名和電話，而且沒有加密，請不要傳到群組或傳給別人。<br>匯入還原會用備份檔<b>取代</b>目前全部資料，匯入前會先確認。</p>
     </section>
 
     <section class="card note" id="setNotice">
@@ -1637,11 +1654,22 @@
   </div>
 </div>
 
+<div class="modal" id="helpModal">
+  <div class="box">
+    <h2>🔎 找功能・求助</h2>
+    <input type="search" id="helpQ" placeholder="想做什麼？例如：改價格、扣錯堂、備份" aria-label="想做什麼">
+    <div id="helpList" style="margin-top:8px"></div>
+    <div class="ask-box" style="margin-top:14px"><b>還是找不到？</b><div class="meta" style="margin:4px 0 8px">按下面的按鈕，把複製到的內容貼給賣你這個工具的人。只有版本、畫面位置和裝置資訊，不會有客人資料。</div><button type="button" class="btn-sm main" id="helpReport">📋 複製問題回報資訊</button><div id="helpReportOut"></div></div>
+    <div class="meta" style="margin-top:10px" id="helpVer"></div>
+    <div class="btns"><button type="button" class="btn-cancel" id="helpClose" style="flex:1">關閉</button></div>
+  </div>
+</div>
+
 <div class="modal" id="moneyModal">
   <div class="box" id="moneyBox">
     <h2>記一筆收支</h2>
     <div id="moneyPick"><div class="step-h">這筆是？</div><div class="kiosk">
-      <button type="button" data-mpick="single"><span class="k-ic">💵</span>收到錢<small>做完服務收的</small></button>
+      <button type="button" data-mpick="single"><span class="k-ic">💵</span>收到錢<small>沒有預約、直接收的</small></button>
       <button type="button" data-mpick="expense"><span class="k-ic">🧾</span>花了錢<small>耗材、房租…</small></button>
       <button type="button" data-mpick="pkg_pay"><span class="k-ic">🎟️</span>客人買包堂<small>一次買好幾堂</small></button>
       <button type="button" data-mpick="other"><span class="k-ic">➕</span>其他收入<small>商品、其他</small></button>
@@ -1803,7 +1831,7 @@
 
 <div class="modal" id="setupModal">
   <div class="box">
-    <h2 id="suTitle">🏠 我的工作室設定</h2>
+    <h2 id="suTitle">🏠 一次設定工作室</h2>
     <div id="suForm">
     <p class="note" style="margin-top:0" id="suIntro">回答幾題，之後預約、結帳就能直接點選。每一題都可以跳過，隨時可以回來改。</p>
     <details class="grp studio-sec" id="suSecSvc"><summary><span><b>① 服務項目</b><span class="sum" id="suSumSvc"></span></span></summary>
@@ -1820,9 +1848,9 @@
     </details>
     <details class="grp studio-sec" id="suSecHours"><summary><span><b>② 營業時間</b><span class="sum" id="suSumHours"></span></span></summary>
     <div id="suHoursNow"></div>
-    <div id="suHoursEdit"><label>每天幾點到幾點？<span class="opt">（先用這組就好，公休日之後再設定）</span></label>
-    <div class="hours-row"><input type="time" id="suHOpen" value="10:00" aria-label="開始時間"><span>到</span><input type="time" id="suHClose" value="20:00" aria-label="結束時間"></div>
-    <p class="note">設定後，「查空檔」就能直接列出可以預約的時間。兩格都清空就是先不設定。</p></div>
+    <div id="suHoursEdit"><label>每天幾點到幾點？<span class="opt">（例如 10:00 到 20:00；不知道可以空著）</span></label>
+    <div class="hours-row"><input type="time" id="suHOpen" value="" aria-label="開始時間"><span>到</span><input type="time" id="suHClose" value="" aria-label="結束時間"></div>
+    <p class="note">填了，「查空檔」就能列出可以約的時間。</p></div>
     </details>
     <p class="note su-more-h">下面都已經有預設，不用現在改：</p>
     <details class="grp studio-sec" id="suSecBill"><summary><span><b>③ 收費方式與要用的功能</b><span class="sum" id="suSumBill"></span></span></summary>
@@ -1834,7 +1862,7 @@
       <button data-bill="installment">🗓️ 分次付款</button>
       <button data-feat="promo">🏷️ 優惠管理</button>
       <button data-feat="follow">🔔 回訪提醒</button>
-      <button data-feat="notes">💬 顧客需求與素材</button>
+      <button data-feat="notes">💬 客人問題與素材</button>
     </div>
     <p class="note">儲值還沒有開發，之後的版本才會有。關閉的功能只是隱藏，資料不會刪除。</p>
     </details>
@@ -2009,7 +2037,7 @@
     out.settings.display = { fontScale: FONT_SCALES.indexOf(dp.fontScale) >= 0 ? dp.fontScale : 1 };
     var ft = (s.features && typeof s.features === 'object') ? s.features : {};
     out.settings.features = { promo: ft.promo !== false, follow: ft.follow !== false, notes: ft.notes !== false, growth: ft.growth !== false, lamp: ft.lamp !== false };
-    // v1.6：獲客系統（社群數字選填、資源進度、AI 背景檔、引導階段）
+    // v1.6：發文與回覆（社群數字選填、資源進度、AI 背景資料、引導階段）
     var gr = (s.growth && typeof s.growth === 'object') ? s.growth : {};
     out.settings.growth = { stats: Array.isArray(gr.stats) ? gr.stats : [], res: (gr.res && typeof gr.res === 'object') ? gr.res : {}, profile: (gr.profile && typeof gr.profile === 'object') ? gr.profile : {}, aiMode: gr.aiMode || '', stages: (gr.stages && typeof gr.stages === 'object') ? gr.stages : {}, recent: Array.isArray(gr.recent) ? gr.recent : [] };
     if (gr.noFace === true) out.settings.growth.noFace = true;
@@ -2612,7 +2640,7 @@
     document.querySelectorAll('#msgKeys [data-msgk]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-msgk') === tc.key); });
     var r = fillMsg(msgTpl(tc.key), msgVars(tc.ctx));
     $('msgText').value = r.text;
-    $('msgMiss').innerHTML = r.miss.length ? '<div class="ask-box" style="margin:8px 0">✏️ 訊息裡的【請補】，傳之前自己改掉就好。' + (r.miss.some(function (k) { return ['地址', '工作室', '注意事項', '照護說明'].indexOf(k) >= 0; }) ? '<div class="meta">地址這類資料在「我的工作室」存一次，之後會自動填好。</div>' : '') + '</div>' : '';
+    $('msgMiss').innerHTML = r.miss.length ? '<div class="ask-box" style="margin:8px 0">✏️ 訊息裡的【請補】，傳之前自己改掉就好。' + (r.miss.some(function (k) { return ['地址', '工作室', '注意事項', '照護說明'].indexOf(k) >= 0; }) ? '<div class="meta">地址這類資料在「設定與備份 → 常用訊息與工作室資訊」存一次，之後會自動填好。</div>' : '') + '</div>' : '';
     $('msgAfter').innerHTML = '';
   }
   function msgAfterCopy(ok) {
@@ -2626,24 +2654,32 @@
   }
   function slotTool(pre) {
     pre = pre || {};
-    toolCtx = { type: 'slot', date: pre.date || todayStr(), days: pre.days || 1, svcIds: pre.svcIds || [] };
+    toolCtx = { type: 'slot', date: pre.date || todayStr(), days: pre.days || 1, svcIds: pre.svcIds || [], tmpHours: !!pre.tmpHours };
     var svcs = S().services.filter(function (x) { return x.active !== false && !x.archived; });
-    openTool('🔍 查可預約時間', '<p class="note" style="margin-top:0">依營業時間和目前的預約整理，只列出「放得下這次服務」的時段。這是你自己查詢用，不是客人線上預約。</p>' +
+    openTool('🔍 查可預約時間', '<p class="note" style="margin-top:0">選服務，就列出放得下的時間。</p>' +
       '<div class="row2"><div><label for="slotDate">從哪一天</label><input type="date" id="slotDate" value="' + toolCtx.date + '"></div><div><label for="slotDays">查幾天</label><select id="slotDays"><option value="1">1 天</option><option value="3">3 天</option><option value="7">7 天</option></select></div></div>' +
       '<label>這次要做什麼？<span class="opt">（可以多選，時間會加總）</span></label><div class="chips" id="slotSvcs">' + (svcs.length ? svcs.map(function (x) { return '<button type="button" data-slotsvc="' + esc(x.id) + '"' + (toolCtx.svcIds.indexOf(x.id) >= 0 ? ' class="on"' : '') + '>' + esc(x.name) + (x.minutes ? '・' + x.minutes + ' 分' : '・未設時間') + '</button>'; }).join('') : '<span class="meta">還沒有服務項目。</span><button type="button" class="btn-sm main" id="slotSvcQuick">＋ 新增一項服務</button>') + '</div>' +
       '<div id="slotOut" style="margin-top:10px"></div>');
     $('slotDays').value = String(toolCtx.days);
     var sq = $('slotSvcQuick');
     if (sq) sq.addEventListener('click', function () {
-      var keep = { date: $('slotDate').value || toolCtx.date, days: +$('slotDays').value || toolCtx.days };
+      var keep = { date: $('slotDate').value || toolCtx.date, days: +$('slotDays').value || toolCtx.days, tmpHours: !!toolCtx.tmpHours };
       quickAddService(function (sv) { if (!$('toolModal').classList.contains('on')) return; keep.svcIds = [sv.id]; slotTool(keep); });
     });
     renderSlots();
   }
+  // v3.6.7：還沒設定營業時間時，可以先用 10:00–20:00「暫時」查；不會存成設定，畫面會一直標示是暫定的
   function renderSlots() {
     var tc = toolCtx; if (!tc || tc.type !== 'slot') return;
+    var realH = extra.settings.hours, unset = !realH.set || !realH.dayMode;
+    if (unset && !tc.tmpHours) { $('slotOut').innerHTML = '<div class="ask-box">還沒有設定營業時間。<div class="tb" style="margin-top:6px"><button type="button" class="btn-sm main" data-slotdef="1">先用 10:00–20:00 暫時查查看</button><button type="button" class="btn-sm" data-slotgo="hours">設定我的營業時間</button></div></div>'; return; }
+    if (unset) extra.settings.hours = Object.assign({}, realH, { set: true, dayMode: 'daily', timeMode: 'same', same: ['10:00', '20:00'] });
+    try { renderSlotsInner(); } finally { extra.settings.hours = realH; }
+    if (unset) $('slotOut').insertAdjacentHTML('afterbegin', '<div class="warn" style="display:block;margin:0 0 8px">⚠️ 這是用<b>暫定的 10:00–20:00</b> 查的，不是你設定的營業時間。傳給客人前，請確認那天你真的有空。<div class="tb" style="margin-top:6px"><button type="button" class="btn-sm" data-slotkeep="1">就用 10:00–20:00 當我的營業時間</button><button type="button" class="linkbtn" data-slotgo="hours">設定其他時間</button></div></div>');
+  }
+  function renderSlotsInner() {
+    var tc = toolCtx;
     var out = $('slotOut'), H = extra.settings.hours;
-    if (!H.set || !H.dayMode) { out.innerHTML = '<div class="ask-box">還沒有設定營業時間。先用每天 10:00–20:00 查查看？之後隨時可以改。<div class="tb" style="margin-top:6px"><button type="button" class="btn-sm main" data-slotdef="1">用每天 10:00–20:00 查</button><button type="button" class="btn-sm" data-slotgo="hours">自己設定營業時間</button></div></div>'; return; }
     if (!tc.svcIds.length) { out.innerHTML = '<div class="muted">先選這次要做的服務，才知道需要多長的空檔。</div>'; return; }
     var dur = 0, noMin = [];
     tc.svcIds.forEach(function (id) { var sv = getService(id); if (!sv) return; if (sv.minutes > 0) dur += sv.minutes; else noMin.push(sv); });
@@ -3637,17 +3673,19 @@
   // v2.6：只有新使用者（首次流程開始的人，或完全沒有資料的人）才看到；三項各自完成就打勾，不需要全部做完
   function starterState() {
     var c = realCounts(), notesOn = featOn('notes');
-    var done = { appt: c.appt > 0, money: c.money > 0, note: notesOn ? c.note > 0 : true };
+    var postOn = featOn('growth'), done = { appt: c.appt > 0, money: c.money > 0, note: notesOn ? c.note > 0 : true, post: postOn ? (G().recent || []).length > 0 : true };
     var eligible = !S().starterHidden && !hasDemo() && (S().starter === true || opsEmpty());
-    return { show: eligible && !(done.appt && done.money && done.note), done: done, notesOn: notesOn, any: done.appt || done.money || (notesOn && c.note > 0) };
+    return { show: eligible && !(done.appt && done.money && done.note && done.post), done: done, notesOn: notesOn, postOn: postOn, any: done.appt || done.money || (notesOn && c.note > 0) || (postOn && done.post) };
   }
   function starterTodayHtml() {
     var st = starterState(), notesOn = st.notesOn;
-    var item = function (k, q, ic, t, sub) { return st.done[k] ? '<div class="starter-done">✓ ' + esc(t.replace('記下第一筆', '第一筆').replace('把客人問過的問題變成發文題材', '第一則客人的問題')) + '已記下</div>' : '<button data-quick="' + q + '">' + bimg(ic, 'q-ic') + '<span class="q-tx">' + esc(t) + '<small>' + esc(sub) + '</small></span></button>'; };
-    return '<div class="info-box starter starter-today" style="margin-top:0"><b>' + (st.any ? '還可以試試這些（不用全部做完）：' : '先完成一件事就好：') + '</b><div class="quick-grid">' +
-      item('appt', 'appt', 'st_calendar', '記下第一筆預約', '之後可以直接結帳，不用再記一次帳。') +
-      item('money', 'money', 'st_ledger', '記下第一筆收支', '開始累積自己的經營數字。') +
-      (notesOn ? item('note', 'note', 'st_envelope', '把客人問過的問題變成發文題材', '記下問題，取得可以交給 AI 的個人化創作指令。') : '') + '</div>' +
+    var DN = { appt: '第一筆預約記好了', money: '第一筆收支記好了', note: '第一則客人的問題記好了', post: '第一份發文指令拿到了' };
+    var item = function (k, q, ic, t, sub) { return st.done[k] ? '<div class="starter-done">✓ ' + DN[k] + '</div>' : '<button data-quick="' + q + '">' + bimg(ic, 'q-ic') + '<span class="q-tx">' + esc(t) + '<small>' + esc(sub) + '</small></span></button>'; };
+    return '<div class="info-box starter starter-today" style="margin-top:0"><b>' + (st.any ? '還可以試試（不用全部做完）：' : '挑一件做就好：') + '</b><div class="quick-grid">' +
+      item('money', 'money', 'st_ledger', '記一筆收支', '這個月賺多少，自動幫你加。') +
+      item('appt', 'appt', 'st_calendar', '記一筆預約', '當天按「完成結帳」，收入自動記好。') +
+      (st.postOn ? item('post', 'post', 'st_pen', '今天想發文', '寫下服務，拿到題目和草稿。') : '') +
+      (notesOn ? item('note', 'note', 'st_envelope', '記下客人問的事', '之後一鍵變成發文題材。') : '') + '</div>' +
       '<div class="tb" style="margin-top:8px">' + (st.any ? '' : '<button type="button" class="linkbtn" id="starterDemo">想先看看別人怎麼用？載入示範工作室（虛構資料，可一鍵清除）</button>') + '<button type="button" class="linkbtn" id="starterHide">收起新手引導</button></div></div>';
   }
   function renderTodayTasks(tasks) {
@@ -5253,7 +5291,7 @@
   function syncVSvcEmpty() {
     var none = !activeSvcCount();
     show('vAddSvc', !none); show('vSvcEmpty', none);
-    if (none && vs) $('vSvcEmptyTxt').textContent = '還沒有服務項目。可以在這裡新增一項（填名稱和價格就好），新增後會直接加進這次' + (vs.mode === 'complete' ? '消費' : '預約') + '，已經填的客人、日期和時間都會保留。' + (vs.mode === 'new' || vs.mode === 'edit' ? '也可以先不選服務，直接儲存預約，之後再補。' : '');
+    if (none && vs) $('vSvcEmptyTxt').textContent = '還沒有服務項目。按下面新增一項，填名稱和價格就好，已經填的不會不見。' + (vs.mode === 'new' || vs.mode === 'edit' ? '也可以先不選，之後再補。' : '');
   }
   var svcAddCb = null;
   function quickAddService(cb) {
@@ -5583,7 +5621,7 @@
     if (err) return alert(err);
     renderAll(); toast('已記錄：沒來', true);
   }
-  // ===== 客人需求與素材 =====
+  // ===== 客人問題與素材 =====
   var NOTE_MAIN = ['question', 'concern', 'story', 'experience'], noteMoreOpen = false;
   function noteTopicSync() { show('noteTopicWrap', !!(noteTopic || editingNoteId || ($('nText').value || '').trim())); }
   function renderNoteChips() {
@@ -5867,9 +5905,9 @@
     var n = noteAfterId && ops.notes.find(function (x) { return x.id === noteAfterId; });
     if (!n) { el.innerHTML = ''; noteAfterId = ''; return; }
     var idea = IDEA_TYPES.indexOf(n.type) >= 0, rc = ideaRec(n);
-    el.innerHTML = '<div class="na-card"><div class="na-t">✓ 已記下' + (idea ? '，也放上了書房的「內容素材」' : '') + '</div>' + (idea ? '<div class="na-seed">🌱 一個客人的問題，就是一顆種子：可以長成一篇內容、一則 FAQ、一段客服回覆。</div>' : '') +
-      (idea && featOn('growth') ? '<div class="na-u">這則之後可以用在：</div><div class="tb"><button type="button" class="btn-sm main" data-studio="' + esc(n.id) + '">✏️ 做成內容</button>' + icopyBtn(n, 'faq', rc[0], 'FAQ', false) + icopyBtn(n, 'reply', rc[0], '客服回覆', false) + '<button type="button" class="btn-sm" data-shelfgo="idea">📚 在書房查看</button></div>'
-        : '<div class="na-u">' + (n.type === 'no_book' ? '會整理進「哪裡可改善」的沒預約原因。' : '已存進你的紀錄，下面「全部紀錄」隨時找得到。') + '</div>') +
+    el.innerHTML = '<div class="na-card"><div class="na-t">✓ 已記下' + (idea ? '，也放進「我存的內容」' : '') + '</div>' + (idea ? '<div class="na-seed">🌱 一個客人的問題，就是一顆種子：可以長成一篇內容、一則 FAQ、一段客服回覆。</div>' : '') +
+      (idea && featOn('growth') ? '<div class="na-u">這則之後可以用在：</div><div class="tb"><button type="button" class="btn-sm main" data-studio="' + esc(n.id) + '">✏️ 做成內容</button>' + icopyBtn(n, 'faq', rc[0], 'FAQ', false) + icopyBtn(n, 'reply', rc[0], '客服回覆', false) + '<button type="button" class="btn-sm" data-shelfgo="idea">📚 看我存的內容</button></div>'
+        : '<div class="na-u">' + (n.type === 'no_book' ? '會整理進「哪裡可以改善」的沒預約原因。' : '已存進你的紀錄，下面「全部紀錄」隨時找得到。') + '</div>') +
       '<button type="button" class="linkbtn na-x" data-nadone>知道了</button></div>';
   }
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-nadone]')) { noteAfterId = ''; renderNoteAfter(); } });
@@ -5992,7 +6030,7 @@
     var tt = Object.keys(topicCount).sort(function (a, b) { return topicCount[b] - topicCount[a]; })[0];
     if (tt && topicCount[tt] >= 3) cand.push({ score: 40 + topicCount[tt], title: '客人常問「' + tt + '」，可以做成內容與說明',
       happened: ['你記下了 ' + topicCount[tt] + ' 則跟「' + tt + '」有關的問題或顧慮，還沒拿來發內容。'], uncertain: ['發出去之後，詢問時會不會少問同樣的問題，要實際試了才知道。'],
-      action: '從「客人需求與素材」挑一則客人原話，發成一篇回答，同時放進預約前的說明。', check: '兩週後看這個主題被問的次數有沒有變少。', basis: '只算還沒標記「已使用」的問題與顧慮。' });
+      action: '從「客人問題與素材」挑一則客人原話，發成一篇回答，同時放進預約前的說明。', check: '兩週後看這個主題被問的次數有沒有變少。', basis: '只算還沒標記「已使用」的問題與顧慮。' });
 
     // ===== v1.4：少量資料也能用 =====
     var checks = [], has = function (title) { return cand.some(function (c) { return c.key === title; }); };
@@ -6151,7 +6189,7 @@
     if (/詢問|還沒有結果/.test(t)) return ['customers', '去看詢問中的客人'];
     if (/支出比收款多|每小時收入/.test(t)) return ['stats', '去看統計與獲利'];
     if (/服務時間|比較划算/.test(t)) return ['settings', '去填服務時間'];
-    if (/客人常問/.test(t)) return ['notes', '去看客人需求與素材'];
+    if (/客人常問/.test(t)) return ['notes', '去看客人問題與素材'];
     return null;
   }
   function renderAnalysis() {
@@ -6308,7 +6346,7 @@
       var cnt = document.querySelector('[data-count="' + k + '"]'); if (cnt) cnt.textContent = '（' + list.length + '）';
     });
     var pc = records.filter(function (r) { return r.kind === 'pkg_redeem'; }).length;
-    $('dataCount').textContent = '目前共有 ' + (records.length - pc) + ' 筆收支紀錄、' + extra.packages.length + ' 個包堂、' + pc + ' 筆核銷、' + ops.customers.length + ' 位客人、' + ops.appointments.length + ' 筆預約、' + ops.notes.length + ' 則需求與素材。';
+    $('dataCount').textContent = '目前共有 ' + (records.length - pc) + ' 筆收支紀錄、' + extra.packages.length + ' 個包堂、' + pc + ' 筆核銷、' + ops.customers.length + ' 位客人、' + ops.appointments.length + ' 筆預約、' + ops.notes.length + ' 則問題與素材。';
   }
 
   function catOptions(catKey, current) {
@@ -6545,13 +6583,13 @@
   function addServicesFlow(catId) {
     var mode = '';
     openDialog('新增服務', [
-      { key: 'pick', type: 'html', html: '<label style="margin-top:0">你現在的情況是？</label><div class="bs-pick" id="bsPick"><button type="button" data-bsmode="one">✏️ 新增一項服務</button><button type="button" data-bsmode="paste">📋 貼上整份價目表</button><button type="button" data-bsmode="photo">📷 我只有價目表照片</button></div><div id="bsOne" style="display:none">' },
+      { key: 'pick', type: 'html', html: '<div class="bs-pick" id="bsPick"><button type="button" data-bsmode="one">✏️ 新增一項服務</button><button type="button" data-bsmode="paste">📋 貼上整份價目表</button><button type="button" data-bsmode="photo">📷 我只有價目表照片</button></div><div id="bsOne" style="display:none">' },
       { key: 'name', label: '服務名稱', type: 'text', value: '' },
       { key: 'price', label: '價格（NT$）', type: 'number', value: '' },
-      { key: 'minutes', label: '服務時間（分鐘，可以跳過）', type: 'number', value: '', hint: '填了才能用「查空檔」和算每小時收入；不知道可以先空著，之後再補。' },
-      { key: 'x1', type: 'html', html: '</div><div id="bsPhoto" style="display:none"><div class="info-box" style="margin-top:8px">1. 按下面的按鈕複製指令。<br>2. 到 ChatGPT 或 Claude 貼上指令，附上價目表照片。<br>3. 把 AI 給你的文字貼回下面。<div class="tb" style="margin-top:6px"><button type="button" class="btn-sm main" id="svcPhotoCopy">📋 複製照片轉文字指令</button></div></div></div><div id="bsPaste" style="display:none">' },
-      { key: 'lines', label: '把價目表貼在這裡', type: 'textarea', value: '', hint: '一行一項，有名稱和價格就可以。儲存前會先讓你確認。' },
-      { key: 'x2', type: 'html', html: '<details class="adv"><summary>可以怎麼寫？看例子</summary><div class="note" style="white-space:pre-line">從備忘錄、Excel、LINE 複製文字貼上都可以（不能上傳圖片或檔案）。\n名稱、時間、價格的順序沒關係，例如：\n腋下 800\n全身舒壓 90分鐘 $1680\n有寫分鐘會自動帶入服務時間。\n「【臉部】」這種標題會變成分類；「加購：肩頸加強 $300」會放進「加購」分類。\n包堂、優惠、活動價目前不能用貼上的方式新增，會提醒你。</div></details></div>' }
+      { key: 'minutes', label: '大約幾分鐘？（不知道可以空著）', type: 'number', value: '' },
+      { key: 'x1', type: 'html', html: '</div><div id="bsPhoto" style="display:none"><div class="info-box" style="margin-top:8px">① 複製指令 → ② 貼到 ChatGPT，附上照片 → ③ 把它給你的文字貼回下面<div class="tb" style="margin-top:6px"><button type="button" class="btn-sm main" id="svcPhotoCopy">📋 複製照片轉文字指令</button></div></div></div><div id="bsPaste" style="display:none">' },
+      { key: 'lines', label: '貼上你的價目表', type: 'textarea', value: '', hint: '一行一項，有名稱和價格就好。例如：\n腋下除毛 800\n全身舒壓 90分鐘 $1680' },
+      { key: 'x2', type: 'html', html: '<details class="adv"><summary>其他格式範例</summary><div class="note" style="white-space:pre-line">【臉部】→ 下面幾行會放進「臉部」分類\n加購：肩頸加強 300 → 放進「加購」分類</div></details></div>' }
     ], function (v) {
       if (!mode) return '先選上面一種方式';
       if (mode !== 'one') return saveSvcLines('services', catId, v.lines);
@@ -6895,7 +6933,7 @@
     });
   }
 
-  // ===== 獲客系統：依經營問題給方向、內容資產、獲客資源、AI 指令 =====
+  // ===== 發文與回覆：依經營問題給方向、內容資產、獲客資源、AI 指令 =====
   function G() { var g = extra.settings.growth || (extra.settings.growth = { stats: [], res: {}, profile: {}, aiMode: '', stages: {}, recent: [] }); if (!Array.isArray(g.recent)) g.recent = []; return g; }
   var FORMATS = [
     ['reels', 'Reels 口播', '說清楚一個問題，長度依題材'], ['carousel', 'IG 輪播', '一頁一個重點，適合比較或步驟'], ['story', '限時動態', '輕鬆即時；需要時才放選擇題'], ['caption', 'Caption', '補充沒說完的資訊'],
@@ -7027,7 +7065,7 @@
       if (out.length < 3) A('連絡還在考慮的人與舊客', '回訪', (asking ? '先回覆還在考慮的 ' + asking + ' 位，' : '') + '再看看有沒有到期該聯絡的舊客。新客變少時，先照顧已經認識你的人，成本最低。', '客服回覆、回訪訊息', '', '回覆與回訪預約數', F.served ? '來過的客人有 ' + F.served + ' 位。' : '', ['這是備選，不會直接增加新客'], 'reply');
     } else if (pid === 'full') {
       var cm0 = monthStats(todayStr().slice(0, 7)), ss0 = serviceStats(cm0).filter(function (x) { return x.hourly != null && x.count >= 2; }).sort(function (a, b) { return a.hourly - b.hourly; });
-      gap = '依你的選擇，這裡不建議增加曝光或接更多新客，先讓現有的時間更好用。' + (pf0.goals ? '' : '可以在「AI 經營背景檔 → 經營目標」寫下這個方向，之後的 AI 指令也會照著判斷。');
+      gap = '依你的選擇，這裡不建議增加曝光或接更多新客，先讓現有的時間更好用。' + (pf0.goals ? '' : '可以在「讓 AI 認識我 → 經營目標」寫下這個方向，之後的 AI 指令也會照著判斷。');
       var done30 = ops.appointments.filter(function (a) { return a.status !== 'booked' && a.date >= addDays(todayStr(), -29) && a.date <= todayStr(); }), bad30 = done30.filter(custSideCancel).length;
       if (ss0.length >= 2) A('先看時間花在哪一項服務', '到店消費', '「' + ss0[0].name + '」平均每小時約 ' + money(ss0[0].hourly) + '，是有填時間的服務裡最低的。先記錄接下來 5 次實際花的時間，再決定調整流程、搭配方式或價格。', '統計與獲利', '', '這項服務的每小時收入', '本月做了 ' + ss0[0].count + ' 次。時間有限時，同樣的時間能換到的價值更重要。', ['設定的服務時間不一定等於實際時間'], 'block');
       else A('先補上服務時間，看時間花在哪裡', '到店消費', '到「設定與備份 → 服務項目」替常做的 2～3 項服務填上服務時間，之後就能比較每小時收入。', '服務項目設定', '', '每小時收入', '目前還不能比較哪項服務比較花時間。', [], 'block');
@@ -7076,18 +7114,18 @@
       var ideas = ops.notes.filter(function (n) { return IDEA_TYPES.indexOf(n.type) >= 0; }).sort(function (a, b) { return ((a.usedAs || []).length - (b.usedAs || []).length) || (a.date < b.date ? 1 : -1); });
       if (pid === 'notime') A('一個素材做成三種形式', '曝光', '挑一則素材，用 AI 一次產生 Reels 口播、輪播文字和限動問答，一週分三天發。', 'Reels＋輪播＋限動', '', '每週發了幾則（不用每天）', ideas.length ? '你已經有 ' + ideas.length + ' 則素材可以用。' : '先記一則素材就可以開始。', [], 'batch');
       ideas.slice(0, pid === 'today' ? 3 : 2).forEach(function (n) { A('用這則素材：' + (n.text.length > 24 ? n.text.slice(0, 24) + '…' : n.text), n.type === 'question' ? '曝光' : (n.type === 'concern' ? '信任' : '興趣'), ideaFor(n), n.type === 'question' ? 'Reels 口播' : '輪播或限動', '', '', '來自你的紀錄（' + md(n.date) + '・' + NOTE_LABEL[n.type] + '）' + ((n.usedAs || []).length ? '，用過 ' + n.usedAs.length + ' 次，可以換形式' : ''), [], 'idea:' + n.id); });
-      if (!ideas.length) A('從你自己的經驗開始', '曝光', '寫下「最常跟客人解釋的一件事」，或你的工作、生活經驗裡和客人有共同話題的一件事，記到「客人需求與素材」。', 'Reels 口播', '', '', '還沒有素材紀錄，新手可以先從自己的經驗和觀察開始，不需要客人資料。', [], 'reels');
+      if (!ideas.length) A('從你自己的經驗開始', '曝光', '寫下「最常跟客人解釋的一件事」，或你的工作、生活經驗裡和客人有共同話題的一件事，記到「客人問題與素材」。', 'Reels 口播', '', '', '還沒有素材紀錄，新手可以先從自己的經驗和觀察開始，不需要客人資料。', [], 'reels');
     }
     return { facts: facts, list: out.slice(0, 3), causes: causes, gap: gap };
   }
   // v3.2：用「我想做什麼」整理入口（原本的功能都還在，只是換成看得懂的說法）
   var G_TASKS = [
-    ['content', 'st_pen', '我想發文', '不知道發什麼也可以'],
-    ['reply', 'st_envelope', '我想回覆客人', '常用訊息、把問題做成回覆'],
-    ['svc', 'st_ticket', '我想介紹服務', '服務說明、價格說明'],
-    ['fix', 'st_stamp', '客人變少或沒預約', '找出卡在哪，先改一件事'],
-    ['res', 'st_card', '我想整理常用資源', '做一次，之後一直用'],
-    ['start', 'st_notebook', '我想從頭建立獲客方式', '7 步路線，跳著看也可以']
+    ['content', 'st_pen', '今天不知道發什麼', '給我題目和草稿'],
+    ['reply', 'st_envelope', '不知道怎麼回客人', '常用訊息、回答客人的問題'],
+    ['svc', 'st_ticket', '想介紹我的服務', '做成服務說明'],
+    ['fix', 'st_stamp', '生意卡住了', '沒人問、問了沒約、客人變少'],
+    ['res', 'st_card', '整理常用資源', '做一次，之後一直用'],
+    ['start', 'st_notebook', '從頭建立找客人的方式', '7 步路線，跳著看也可以']
   ];
   var growthStep = '', growthFmt = '', growthResOpen = '';
   var growthTask = '', growthJourney = '', lastAdvice = [], growthQuickIdx = 0;
@@ -7106,7 +7144,7 @@
     return [
       { k: 'res', short: '資源', img: 'st_notebook', n: resDone.length, unit: '份', label: '可以重複使用的資源', sub: resDone.map(function (r) { return r[1]; }).join('、'), go: 'gtask:res' },
       { k: 'tpl', short: '常用訊息', img: 'st_envelope', n: tpl.length, unit: '則', label: '調整好的常用訊息', sub: tpl.map(function (m) { return m[1]; }).join('、'), go: 'page:settings' },
-      { k: 'prof', short: '背景檔', img: 'st_card', n: prof.length, unit: '項', label: 'AI 已經可以認識你的背景', sub: prof.map(function (x) { return x[1]; }).join('、'), go: 'gtask:profile' },
+      { k: 'prof', short: '背景資料', img: 'st_card', n: prof.length, unit: '項', label: 'AI 已經可以認識你的背景', sub: prof.map(function (x) { return x[1]; }).join('、'), go: 'gtask:profile' },
       { k: 'idea', short: '內容素材', img: 'st_pen', n: ideas.length, unit: '則', label: '來自真實經驗的內容素材', sub: '客人的問題、服務經驗與想法', go: 'page:notes' },
       { k: 'ai', short: 'AI 成果', img: 'st_ledger', n: aiSaved.length, unit: '則', label: '保存下來的 AI 成果', sub: '你選擇留下的內容', go: 'page:notes' },
       { k: 'used', short: '已用出去', img: 'st_stamp', n: usedOut.length, unit: '則', label: '已經用出去的素材', sub: '成效要看之後的實際數字', go: 'page:notes' }
@@ -7161,7 +7199,7 @@
       }
     });
     if (!d.length && BRAND_IMG.companion) out.push('<image href="' + BRAND_IMG.companion + '" x="' + (W - 122) + '" y="' + (baseY[1] - 76) + '" width="111" height="76"/>');
-    return '<svg class="shelf-svg" viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="我的經營書房">' + out.join('') + '</svg>';
+    return '<svg class="shelf-svg" viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="我存的內容">' + out.join('') + '</svg>';
   }
   var shelfOpen = '';
   function shelfItems(k) {
@@ -7200,7 +7238,7 @@
     var el = $('gShelf'); if (!el) return;
     var d = shelfData();
     if (shelfOpen && !d.some(function (x) { return x.k === shelfOpen; })) shelfOpen = '';
-    el.innerHTML = '<section class="card full shelf" id="shelfCard"><div class="shelf-t">我的經營書房<span>做過的事不用重做，需要時再拿出來用。</span></div>' + shelfSvg(d) +
+    el.innerHTML = '<section class="card full shelf" id="shelfCard"><div class="shelf-t">我存的內容<span>做過的事不用重做，需要時再拿出來用。</span></div>' + shelfSvg(d) +
       (d.length ? '<div class="shelf-legend">' + d.map(function (x) { return '<button type="button" data-shelfk="' + x.k + '" class="' + (shelfOpen === x.k ? 'on' : '') + '" aria-expanded="' + (shelfOpen === x.k) + '" aria-label="' + esc(x.label + ' ' + x.n + ' ' + x.unit) + '"><i style="background:' + SHELF_ST[x.k].c + '"></i>' + esc(x.short) + ' <b>' + x.n + '</b></button>'; }).join('') + '</div>' + (shelfOpen ? shelfDrawer(shelfOpen) : '<p class="meta" style="margin:6px 0 0">點書本或上面的分類，就能拿出來用。</p>')
         : '<p class="note" style="margin:6px 0 0">你記下的客人問題、整理好的說明和常用回覆，會一本本放上書架。</p>') + '</section>';
   }
@@ -7224,9 +7262,9 @@
       copyText(txt, function (ok) { toast(ok ? '已複製，可以直接貼上使用' : '複製失敗，請長按文字自行複製'); }); return;
     }
     if ((b = g('[data-shtpl]'))) { var tk = b.getAttribute('data-shtpl');
-      openDialog('修改訊息：' + MSG_NAME[tk], [{ key: 'text', label: '內容', type: 'textarea', value: msgTpl(tk) }], function (v2) { if (!v2.text) return '內容不能空白'; var er = commit(function () { extra.settings.msgTpl = extra.settings.msgTpl || {}; extra.settings.msgTpl[tk] = v2.text; }); if (!er) { renderAll(); toast('已更新「' + MSG_NAME[tk] + '」，書房裡的也是新版本', true); } return er; }); return; }
+      openDialog('修改訊息：' + MSG_NAME[tk], [{ key: 'text', label: '內容', type: 'textarea', value: msgTpl(tk) }], function (v2) { if (!v2.text) return '內容不能空白'; var er = commit(function () { extra.settings.msgTpl = extra.settings.msgTpl || {}; extra.settings.msgTpl[tk] = v2.text; }); if (!er) { renderAll(); toast('已更新「' + MSG_NAME[tk] + '」，「我存的內容」裡的也是新版本', true); } return er; }); return; }
     if ((b = g('[data-shwhere]'))) { var wk = b.getAttribute('data-shwhere'), rn3 = RESOURCES.find(function (r) { return r[0] === wk; });
-      openDialog('「' + rn3[1] + '」放在哪裡？', [{ key: 'w', label: '例如：IG 精選動態「常見問題」、手機備忘錄', value: (G().resWhere || {})[wk] || '' }], function (v3) { var er = commit(function () { var g0 = G(); g0.resWhere = g0.resWhere || {}; if ((v3.w || '').trim()) g0.resWhere[wk] = v3.w.trim().slice(0, 80); else delete g0.resWhere[wk]; }); if (!er) { renderAll(); toast((v3.w || '').trim() ? '記好了，下次在書房就看得到放在哪' : '已清除存放位置', true); } return er; }); return; }
+      openDialog('「' + rn3[1] + '」放在哪裡？', [{ key: 'w', label: '例如：IG 精選動態「常見問題」、手機備忘錄', value: (G().resWhere || {})[wk] || '' }], function (v3) { var er = commit(function () { var g0 = G(); g0.resWhere = g0.resWhere || {}; if ((v3.w || '').trim()) g0.resWhere[wk] = v3.w.trim().slice(0, 80); else delete g0.resWhere[wk]; }); if (!er) { renderAll(); toast((v3.w || '').trim() ? '記好了，下次在「我存的內容」就看得到放在哪' : '已清除存放位置', true); } return er; }); return; }
     if ((b = g('[data-shres]'))) { growthTask = 'res'; growthResOpen = b.getAttribute('data-shres'); renderGrowth(); var p = $('gPanel'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     if ((b = g('[data-shedit]'))) { var id = b.getAttribute('data-shedit'); if ($('toolModal').classList.contains('on')) closeTool(); showPage('notes'); var eb = document.querySelector('#page-notes [data-nedit="' + id + '"]'); if (eb) { eb.click(); var f = $('nText'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'center' }); } return; }
   });
@@ -7253,15 +7291,15 @@
     var si = stagesInfo(), ri = resInfo(), pf = G().profile, filled = PROFILE_F.filter(function (x) { return (pf[x[0]] || '').trim(); }).length, pend = pendingResults();
     var recN = ops.notes.filter(function (n) { return IDEA_TYPES.indexOf(n.type) >= 0 && !n.used && !n.fromAI && (n.type === 'question' || n.type === 'concern'); }).sort(function (a, b) { return a.date < b.date ? 1 : -1; })[0];
     $('gRec').innerHTML = recN && growthTask !== 'content' ? '<div class="g-rec"><span class="ia-chip">今天可以先做</span>把「' + esc(recN.text.length > 24 ? recN.text.slice(0, 24) + '…' : recN.text) + '」做成內容<button type="button" class="btn-sm main" data-studio="' + esc(recN.id) + '">✏️ 打開四宮格</button></div>' : '';
-    $('gTasks').innerHTML = G_TASKS.map(function (x) {
+    $('gTasks').innerHTML = G_TASKS.slice(0, 4).map(function (x) {
       return '<button type="button" class="g-task' + (growthTask === x[0] ? ' on' : '') + '" data-gtask="' + x[0] + '" aria-pressed="' + (growthTask === x[0]) + '"><span class="ic">' + bimg(x[1]) + '</span><span class="tt">' + esc(x[2]) + '</span><span class="sb">' + esc(x[3]) + (growthTask === x[0] ? '・目前' : '') + '</span></button>';
     }).join('');
-    $('gSubLinks').innerHTML = '<button type="button" class="g-link' + (growthTask === 'profile' ? ' on' : '') + '" data-gtask="profile">⚙️ AI 經營背景檔（可以隨時補充）</button>' +
-      '<button type="button" class="g-link' + (growthTask === 'results' ? ' on' : '') + '" data-gtask="results">🕘 最近用過的指令</button>' +
-      '<button type="button" class="g-link" data-shelfgo="">📚 我的經營書房</button>';
+    var gl = function (k, t) { return '<button type="button" class="g-link' + (growthTask === k ? ' on' : '') + '" data-gtask="' + k + '">' + t + '</button>'; };
+    $('gSubLinks').innerHTML = '<div class="g-row"><span class="g-row-t">我做過、存過的</span><button type="button" class="g-link" data-shelfgo="">📚 我存的內容</button>' + gl('results', '🕘 最近複製的指令') + (featOn('notes') ? '<button type="button" class="g-link" data-page="notes">🙋 客人問題與素材</button>' : '') + '</div>' +
+      '<div class="g-row"><span class="g-row-t">深入工具（有需要再用）</span>' + gl('res', '🧰 整理常用資源') + gl('start', '🗺️ 7 步建立找客人的方式') + gl('profile', '⚙️ 讓 AI 認識我（選填）') + '</div>';
     renderShelf();
     var h = '';
-    if (!growthTask) h = '<p class="note" style="text-align:center;margin:4px 0 16px">選一個最接近你現在情況的，只會出現這件事需要的內容。</p>';
+    if (!growthTask) h = '';
     else if (growthTask === 'start') h = panelStart(si);
     else if (growthTask === 'reply') h = panelReply();
     else if (growthTask === 'svc') h = panelSvc();
@@ -7281,7 +7319,7 @@
     var qs = ops.notes.filter(function (n) { return (n.type === 'question' || n.type === 'concern') && !n.fromAI; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 3);
     return '<section class="card full"><h2>我想回覆客人</h2>' + replyKioskHtml() +
       (qs.length ? '<h3>🙋 客人問過的問題，做成一段可以直接回的話</h3><ul class="sh-list">' + qs.map(function (n) { var rc = ideaRec(n), had = reuseFor(n, 'reply').same; return '<li><div class="sh-tt">「' + esc(n.text) + '」</div>' + (had.length ? '<div class="reuse-i"><div class="meta">已經做過・' + md(had[0].date) + '</div><div class="sh-tx">' + esc(had[0].text) + '</div><div class="tb"><button type="button" class="btn-sm main" data-shcopy="' + esc(had[0].id) + '">📋 直接用</button></div></div>' : '') + '<div class="tb">' + icopyBtn(n, 'reply', rc[0], '📋 做成客服回覆（複製指令）', true) + icopyBtn(n, 'faq', rc[0], '做成 FAQ', false) + '</div></li>'; }).join('') + '</ul>'
-        : '<p class="meta" style="margin-top:18px">客人問過的問題記在「客人與素材」，這裡就能做成一段回覆。</p>') +
+        : '<p class="meta" style="margin-top:18px">客人問過的問題記在「客人問題與素材」，這裡就能做成一段回覆。</p>') +
       '</section>';
   }
   // v3.6.6：常用訊息改成點餐機流程——① 傳給誰 ② 傳什麼 → 自動填好的預覽 → 複製 → 告訴你下一步（不再顯示大括號）
@@ -7333,7 +7371,7 @@
   }
   function renderPostHero() {
     var on = featOn('growth');
-    document.querySelectorAll('.post-hero-slot').forEach(function (el) { el.innerHTML = on ? postHeroHtml(el.getAttribute('data-compact') === '1') : ''; });
+    var stOn = starterState().show; document.querySelectorAll('.post-hero-slot').forEach(function (el) { var cp = el.getAttribute('data-compact') === '1'; el.innerHTML = on && !(cp && stOn) ? postHeroHtml(cp) : ''; });
   }
   function postGo(text, svcId) {
     var sv = svcId ? getService(svcId) : S().services.find(function (x) { return x.active !== false && !x.archived && x.name === text; });
@@ -7382,11 +7420,86 @@
       setTimeout(function () { (k === 'pkg_pay' ? $('fPkg') : fAmount).focus(); }, 30);
       return;
     }
-    if (e.target.id === 'moneyClose') { closeMoney(); resetForm(); return; }
+    if (e.target.id === 'moneyClose') { if ($('formCard').style.display !== 'none' && (fAmount.value || '').trim() && !confirm('這筆還沒存，確定不要了嗎？')) return; closeMoney(); resetForm(); return; }
   });
   var moneyN0 = 0;
   $('saveBtn').addEventListener('click', function () { moneyN0 = records.length; }, true);
   $('saveBtn').addEventListener('click', function () { setTimeout(function () { if ($('moneyModal').classList.contains('on') && records.length > moneyN0) closeMoney(); }, 0); });
+  // ===== v3.6.7：版本、找功能索引、問題回報 =====
+  var JN_VERSION = '3.6.7', jnErrs = [], jnLast = '';
+  window.addEventListener('error', function (e) { jnErrs.push((e.message || '錯誤').slice(0, 160) + (e.lineno ? ' @' + e.lineno : '')); if (jnErrs.length > 3) jnErrs.shift(); });
+  window.addEventListener('unhandledrejection', function (e) { jnErrs.push('Promise：' + String((e.reason && e.reason.message) || e.reason || '').slice(0, 160)); if (jnErrs.length > 3) jnErrs.shift(); });
+  // 只記「點了哪個按鈕」的代號，不記文字或輸入內容（避免帶到客人資料）
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest && e.target.closest('button, a, [data-quick], [data-page]'); if (!el || el.closest('#helpModal')) return;
+    var at = ''; for (var i = 0; i < el.attributes.length; i++) { var a = el.attributes[i]; if (/^data-/.test(a.name) && !/cust|cid|nid|aid|id$/.test(a.name)) { at = '[' + a.name + (a.value.length <= 20 ? '=' + a.value : '') + ']'; break; } }
+    jnLast = (el.id ? '#' + el.id : '') + at || el.tagName.toLowerCase();
+  }, true);
+  var PAGE_NAME = { 'page-today': '今天的工作', 'page-customers': '我的客人', 'page-daily': '我的收支 → 記帳', 'page-stats': '我的收支 → 統計與獲利', 'page-assistant': '經營助手 → 哪裡可以改善', 'page-growth': '經營助手 → 發文與回覆', 'page-notes': '經營助手 → 客人問題與素材', 'page-settings': '設定與備份' };
+  function goSet(el) { showPage('settings'); setTimeout(function () { if (!el) return; if (el.tagName === 'DETAILS') el.open = true; el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -10); }, 40); }
+  function goEl(page, el) { showPage(page); setTimeout(function () { if (el && el.offsetParent !== null) { el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -10); } }, 40); }
+  function setCard(k) {
+    var q = function (sel) { var x = document.querySelector(sel); return x ? x.closest('section, details') : null; };
+    var byH = function (t) { var hs = document.querySelectorAll('#page-settings h2'); for (var i = 0; i < hs.length; i++) if (hs[i].textContent.trim() === t) return hs[i].closest('section'); return null; };
+    return ({ setup: q('#openSetup'), about: q('#aboutJN'), font: q('#fsSeg'), feat: $('featCard'), services: q('[data-sadd="serviceCats"]'), products: $('productsCard'), promos: $('promosCard'), plans: $('plansCard'),
+      pay: q('[data-count="payMethods"]'), sources: q('[data-count="sources"]'), hours: $('hoursCard'), msg: $('msgCard'), cancel: q('[data-count="cancelReasons"]'), income: q('[data-count="incomeCats"]'), expense: q('[data-count="expenseCats"]'),
+      backup: byH('資料備份與還原'), demo: byH('示範資料'), notice: $('setNotice') })[k] || null;
+  }
+  var SET_GROUPS = [['🏠', '工作室與服務', ['setup', 'services', 'products']], ['🕒', '營業與預約', ['hours', 'sources', 'cancel']], ['💳', '收費與付款', ['pay', 'promos', 'plans', 'income', 'expense']], ['💬', '常用訊息', ['msg']], ['🛡️', '備份與資料', ['backup', 'demo', 'notice']], ['🔤', '顯示與功能', ['font', 'feat', 'about']]];
+  // 設定與備份：只重新排列既有區塊，分成六類（不改任何欄位與儲存方式）
+  (function groupSettings() {
+    var pg = $('page-settings'); if (!pg) return;
+    $('setIndex').innerHTML = SET_GROUPS.map(function (g, i) { return '<button type="button" data-setgrp="' + i + '"><span class="k-ic">' + g[0] + '</span>' + g[1] + '</button>'; }).join('');
+    SET_GROUPS.forEach(function (g, i) {
+      var h = document.createElement('h2'); h.className = 'set-grp-h'; h.id = 'setGrp' + i; h.textContent = g[0] + ' ' + g[1]; pg.appendChild(h);
+      g[2].forEach(function (k) { var el = setCard(k); if (el) pg.appendChild(el); });
+    });
+  })();
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-setgrp]'); if (!b) return; var h = $('setGrp' + b.getAttribute('data-setgrp')); if (h) { h.scrollIntoView({ block: 'start' }); window.scrollBy(0, -10); } });
+  var HELP = [
+    ['我要改價格、改服務名稱', '價格 改價 服務 名稱 停用 價目', '「設定與備份 → 服務項目」，點那一項就能改。舊紀錄不會跟著變。', function () { goSet(setCard('services')); }],
+    ['我要新增服務、貼上價目表', '新增 服務 價目表 照片', '可以一項一項加，也可以整份價目表貼上。', function () { batchAdd('services', ''); }],
+    ['我要設定營業時間、公休、休假', '營業 時間 公休 休假 店休 放假', '「設定與備份 → 營業日期與時間」，可以設每週公休或單日休假。', function () { goSet($('hoursCard')); }],
+    ['我要新增預約', '預約 約 新增', '填客人、日期、服務就好。', function () { openVisit('new', null, ''); }],
+    ['客人來了，我要結帳', '結帳 收錢 完成 服務', '在「今天的工作」找到那筆預約，按「完成服務・結帳」。收入會自動記進收支，不用再記一次。', function () { goEl('today', $('dayCard')); }],
+    ['客人取消、改期或沒來', '取消 改期 沒來 換時間', '點那筆預約的「改期／取消」，選「改期」「取消」或「客人沒來」。', function () { goEl('today', $('dayCard')); }],
+    ['客人還沒付完錢（尾款）', '尾款 欠 沒付 收款 訂金', '「我的收支 → 記帳」上面的「待結帳與待收款」，點那一筆收款。', function () { goEl('daily', $('pendingCard')); }],
+    ['我記錯一筆帳、想刪掉', '記錯 刪除 修改 帳 錯', '「我的收支 → 本月紀錄」點那一筆，可以修改或刪除。剛按錯的話，右上角有「↩ 復原」。', function () { goEl('daily', $('list')); }],
+    ['我不小心扣錯堂數', '扣錯 堂 包堂 核銷 剩幾堂', '到「我的收支 → 本月紀錄」找到那筆「使用包堂」，刪除或修改，剩餘堂數會跟著算回來。剛按錯也可以按右上角「↩ 復原」。', function () { goEl('daily', $('list')); }],
+    ['我要記一筆支出', '支出 花錢 房租 耗材', '選「花了錢」，填金額就好。', function () { closeHelp(); openMoney(''); var b = document.querySelector('[data-mpick="expense"]'); if (b) b.click(); return true; }],
+    ['我要傳訊息給客人（確認、提醒）', '訊息 LINE 傳 提醒 確認 回覆', '選客人和要傳的訊息，名字和日期會自動填好。', function () { growthTask = 'reply'; showPage('growth'); renderGrowth(); }],
+    ['今天不知道發什麼文', '發文 IG 題目 貼文 Reels 文案', '寫下你的服務，拿到題目和第一篇草稿。', function () { closeHelp(); openPostKiosk(); return true; }],
+    ['我要找之前存的文案、AI 成果', '找 文案 存 之前 成果 書房', '「經營助手 → 發文與回覆 → 我存的內容」。', function () { showPage('growth'); renderGrowth(); setTimeout(function () { showShelf(''); }, 40); }],
+    ['我要看這個月賺多少', '賺 收入 營收 統計 獲利 數字', '「我的收支 → 統計與獲利」。', function () { showPage('stats'); }],
+    ['我要找某位客人', '客人 找 搜尋 電話', '「我的客人」最上面可以輸入名字或電話搜尋。', function () { showPage('customers'); setTimeout(function () { var i = $('custSearch'); if (i) i.focus(); }, 40); }],
+    ['我要備份資料、換手機', '備份 換手機 還原 匯入 資料 不見', '「設定與備份 → 資料備份與還原」按「下載完整備份」；換手機時在新手機按「匯入還原」選這個檔案。', function () { goSet(setCard('backup')); }],
+    ['我要改地址、注意事項、訊息內容', '地址 注意事項 照護 訊息 範本', '「設定與備份 → 常用訊息與工作室資訊」。', function () { goSet($('msgCard')); }],
+    ['字太小、看不清楚', '字 太小 放大 看不清楚', '「設定與備份 → 文字大小」選「較大」或「特大」。', function () { goSet(setCard('font')); }],
+    ['有些功能用不到，想關掉', '關掉 隱藏 功能 用不到 包堂 商品', '「設定與備份 → 顯示哪些功能」，關掉只是隱藏，資料不會刪。', function () { goSet($('featCard')); }],
+    ['一次把工作室設定好', '設定 工作室 一次 精靈', '服務、營業時間、收費方式、付款、優惠一次看完，可以只改其中一項。', function () { closeHelp(); openSetup(); return true; }],
+    ['讓 AI 更認識我', 'AI 背景 認識 品牌', '寫幾句你的工作和客人，之後的 AI 指令會自動帶入。不寫也能用。', function () { growthTask = 'profile'; showPage('growth'); renderGrowth(); }],
+    ['我要刪掉示範資料', '示範 刪除 結束 體驗 假資料', '按最上面黃色條的「結束體驗」，示範資料會清掉，你自己的資料不會動。', function () { goSet(setCard('demo')); }]
+  ];
+  function helpRender() {
+    var q = ($('helpQ').value || '').replace(/\s+/g, ''), chars = q.replace(/[我要想的了嗎呢啊怎麼如何？?，,。]/g, '').split('');
+    var list = HELP.map(function (h, i) { var t = h[0] + h[1], sc = 0; chars.forEach(function (c) { if (t.indexOf(c) >= 0) sc++; }); if (q && t.indexOf(q) >= 0) sc += 5; return { h: h, i: i, sc: sc }; })
+      .filter(function (x) { return !chars.length || x.sc > 0; }).sort(function (a, b) { return b.sc - a.sc || a.i - b.i; });
+    $('helpList').innerHTML = list.length ? list.slice(0, q ? 6 : HELP.length).map(function (x) { return '<button type="button" class="help-it" data-help="' + x.i + '"><b>' + esc(x.h[0]) + '</b><span>' + esc(x.h[2]) + '</span></button>'; }).join('') : '<div class="muted">找不到相近的，換個說法試試，或用下面的按鈕回報。</div>';
+  }
+  function openHelp() { $('helpQ').value = ''; $('helpReportOut').innerHTML = ''; $('helpVer').textContent = 'Judy Notes 版本 v' + JN_VERSION; helpRender(); $('helpModal').classList.add('on'); }
+  function closeHelp() { $('helpModal').classList.remove('on'); }
+  function reportText() {
+    var pg = document.querySelector('.page.on'), mo = [].slice.call(document.querySelectorAll('.modal.on')).filter(function (m) { return m.id !== 'helpModal'; }).pop(), mt = '';
+    if (mo) { var h = mo.querySelector('h2'); mt = (h ? h.textContent : mo.id).split('：')[0].trim() + '（' + mo.id + '）'; }
+    var c = realCounts();
+    return ['Judy Notes 問題回報', '版本：v' + JN_VERSION, '時間：' + new Date().toLocaleString('zh-TW'), '目前頁面：' + (pg ? PAGE_NAME[pg.id] || pg.id : '—'), '開著的視窗：' + (mt || '沒有'), '最後點的按鈕代號：' + (jnLast || '—'),
+      '最近的錯誤：' + (jnErrs.length ? jnErrs.join('｜') : '沒有'), '示範模式：' + (hasDemo() ? '是' : '否'), '資料筆數（只有數量）：客人 ' + c.cust + '、預約 ' + c.appt + '、收支 ' + c.money + '、客人問題與素材 ' + c.note,
+      '螢幕：' + window.innerWidth + '×' + window.innerHeight + '，文字大小 ' + (((S().display || {}).fontScale) || 1), '瀏覽器：' + navigator.userAgent, '', '我遇到的狀況（請用一兩句話寫）：'].join('\n');
+  }
+  $('helpQ').addEventListener('input', helpRender);
+  $('helpClose').addEventListener('click', closeHelp);
+  $('helpList').addEventListener('click', function (e) { var b = e.target.closest('[data-help]'); if (!b) return; var h = HELP[+b.getAttribute('data-help')]; var kept = h[3](); if (!kept) closeHelp(); });
+  $('helpReport').addEventListener('click', function () { var t = reportText(); copyText(t, function (ok) { $('helpReportOut').innerHTML = ok ? '<div class="next-box" style="text-align:left"><div class="nb-t">✅ 已複製</div>下一步：打開 LINE，貼給賣你這個工具的人，再用一兩句話說你遇到什麼。</div>' : '<textarea readonly style="min-height:160px">' + esc(t) + '</textarea><div class="meta">沒辦法自動複製，請長按上面的文字自己複製。</div>'; }); });
   // v3.2：我想介紹服務——從已經設定的服務直接做成介紹（AI 指令會帶入服務名稱、價格與時間）
   function panelSvc() {
     var svcs = S().services.filter(function (x) { return x.active !== false && !x.archived; });
@@ -7394,7 +7507,7 @@
       (svcs.length ? '<p class="note" style="margin-top:0">選一項服務，就能取得做成「服務說明」的指令。服務名稱、價格與時間會自動帶入，不用重打。</p><ul class="sh-list">' + svcs.map(function (x) {
         return '<li><div class="sh-tt">' + esc(x.name) + '</div><div class="meta">' + money(x.price || 0) + (x.minutes ? '・約 ' + x.minutes + ' 分鐘' : '') + '</div><div class="tb"><button type="button" class="btn-sm main" data-gsvc="' + esc(x.id) + '" data-f="svcinfo">做成服務說明</button><button type="button" class="btn-sm" data-gsvc="' + esc(x.id) + '" data-f="carousel">做成 IG 輪播</button></div></li>';
       }).join('') + '</ul>' : '<div class="info-box">還沒有設定服務項目。到「設定與備份 → 服務項目」加上常做的服務，這裡就能直接做成介紹。</div>') +
-      '<p class="meta">做好的服務說明想留著用，可以在 AI 指令視窗的第 3 步存回來，會放上書房。</p></section>';
+      '<p class="meta">做好的服務說明想留著用，可以在 AI 指令視窗的第 3 步存回來，會放進「我存的內容」。</p></section>';
   }
   function panelStart(si) {
     var st = G().stages;
@@ -7523,7 +7636,7 @@
         '<div class="past-tx">' + esc(x.text) + '</div><div class="tb"><button type="button" class="btn-sm main" data-shcopy="' + esc(x.id) + '">📋 直接用</button><button type="button" class="btn-sm" data-shedit="' + esc(x.id) + '">修改後用</button><button type="button" class="btn-sm" data-gpast="' + esc(x.id) + '" data-gpastfmt="' + other + '">換成' + esc(FMT_NAME[other]) + '</button></div></div>';
     };
     return '<span class="src-tag">📚 你以前保存的成果</span>' + past.slice(0, 3).map(row).join('') +
-      (past.length > 3 ? '<div class="tb"><button type="button" class="linkbtn" data-shelfgo="">看全部 ' + past.length + ' 份（經營書房）</button></div>' : '');
+      (past.length > 3 ? '<div class="tb"><button type="button" class="linkbtn" data-shelfgo="">看全部 ' + past.length + ' 份（我存的內容）</button></div>' : '');
   }
   function quickSrcHtml(custHtml, nCust) {
     var past = pastResults();
@@ -7625,7 +7738,7 @@
     var pickT = function (types) { var n = ideas.find(function (x) { return types.indexOf(x.type) >= 0 && !used[x.id]; }); if (n) used[n.id] = true; return n; };
     var wk = [['曝光', ['question', 'knowledge', 'social', 'industry'], 'reels', 'discover'], ['信任', ['concern', 'experience', 'story', 'personal'], 'carousel', 'compare'], ['詢問', ['question', 'concern', 'best', 'saved'], 'story', 'book']].map(function (x) { return { stage: x[0], n: pickT(x[1]), fmt: x[2], jour: x[3] }; });
     h += '<details class="card set-sec full"><summary>🗓️ 本週可以發的 3 則（一週 3 則就夠）</summary>' + wk.map(function (w) {
-      return '<div class="line"><div class="lh"><span>' + esc(w.stage) + '<span class="tag">' + esc(FMT_NAME[w.fmt]) + '</span></span></div><div class="meta" style="font-size:inherit">' + (w.n ? esc(ideaFor(w.n)) : '還沒有適合的素材；AI 會依你的背景先提出題材讓你選。也可以到「客人需求與素材」記一則。') + '</div>' +
+      return '<div class="line"><div class="lh"><span>' + esc(w.stage) + '<span class="tag">' + esc(FMT_NAME[w.fmt]) + '</span></span></div><div class="meta" style="font-size:inherit">' + (w.n ? esc(ideaFor(w.n)) : '還沒有適合的素材；AI 會依你的背景先提出題材讓你選。也可以到「客人問題與素材」記一則。') + '</div>' +
         '<div class="tb" style="margin-top:6px">' + aiBtn(' data-gfmt="' + w.fmt + '" data-gjourto="' + w.jour + '"' + (w.n ? ' data-nid="' + w.n.id + '"' : ''), '取得製作指令') + '</div></div>';
     }).join('') + '</details>';
     h += '<details class="card set-sec full"><summary>⚡ 其他常用指令</summary>' + QUICK.filter(function (q) { return ['plan', 'reels', 'carousel', 'reply', 'review', 'interact', 'case'].indexOf(q[0]) >= 0; }).map(quickBtn).join('') + '</details>';
@@ -7644,7 +7757,7 @@
     else if (/時間花在哪/.test(t)) go = ['page', 'stats', '去看統計與獲利'];
     else if (/從哪裡來/.test(t)) go = ['page', 'customers', '去補客人的來源'];
     else if (/可預約時間|取消和沒來/.test(t)) go = ['page', 'today', '去看預約和空檔'];
-    else if (/聽懂客人/.test(t)) go = ['page', 'notes', '去看客人需求與素材'];
+    else if (/聽懂客人/.test(t)) go = ['page', 'notes', '去看客人問題與素材'];
     else if (/第一次預約的阻力|服務的常見問題/.test(t)) go = ['gtask', 'svc', '去做服務介紹'];
     else if (/素材|形式|系列|經驗|分享|回饋|指南|轉傳|詢問方式|被看到|介紹朋友/.test(t)) go = ['gtask', 'content', '去「我想發文」挑一題'];
     if (!go) return '';
@@ -7712,8 +7825,8 @@
     var grouped = {}; PROFILE_GROUPS.forEach(function (g) { g[1].forEach(function (k) { grouped[k] = true; }); });
     var rest = PROFILE_F.filter(function (x) { return !grouped[x[0]]; }).map(function (x) { return x[0]; });
     var groups = PROFILE_GROUPS.concat(rest.length ? [['其他', rest]] : []);
-    return '<section class="card full"><h2>AI 經營背景檔</h2>' +
-      '<h3 style="margin-top:0">你平常使用的 AI 已經認識你了嗎？</h3><div class="g-opts">' + [['memory', '知道（用平常的 AI）'], ['scratch', '不知道（附上背景資料）'], ['unsure', '不確定']].map(function (x) { return '<button type="button" class="g-opt' + (mode === x[0] ? ' on' : '') + '" data-gmode="' + x[0] + '" aria-pressed="' + (mode === x[0]) + '">' + x[1] + (mode === x[0] ? '<span class="sel">✓ 已選</span>' : '') + '</button>'; }).join('') + '</div>' +
+    return '<section class="card full"><h2>讓 AI 認識我</h2>' +
+      '<h3 style="margin-top:0">你的 AI 認識你的工作嗎？</h3><div class="g-opts">' + [['memory', 'AI 已經很了解我的工作'], ['scratch', 'AI 還不太認識我'], ['unsure', '不確定，想先問問看']].map(function (x) { return '<button type="button" class="g-opt' + (mode === x[0] ? ' on' : '') + '" data-gmode="' + x[0] + '" aria-pressed="' + (mode === x[0]) + '">' + x[1] + (mode === x[0] ? '<span class="sel">✓ 已選</span>' : '') + '</button>'; }).join('') + '</div>' +
       (mode === 'unsure' ? '<div class="info-box">先問問看你的 AI 知道哪些事，再決定要不要補資料。<div class="tb" style="margin-top:6px">' + aiBtn(' data-gai="check"', '取得背景確認指令') + '</div></div>' : '') +
       (mode === 'memory' ? '<div class="info-box">很好，優先用 AI 已經知道的資訊就好，不需要重新填寫。指令會請 AI 先整理它知道的事，分清楚事實、推測和缺少的資料；它不一定記得所有過去的對話。下面只在 AI 不知道的地方補一兩句。</div>' : '') +
       (mode === 'scratch' ? '<div class="info-box">指令會附上你在下面填的背景。<b>不用全部填完</b>，先填你最常用到的一兩組；沒填的地方，AI 會先用一般情況寫，並標出來讓你確認。</div>' : '') +
@@ -7728,14 +7841,14 @@
   }
   function panelResults() {
     var list = G().recent.slice().reverse();
-    return '<section class="card full"><h2>🕘 最近用過的指令</h2><p class="note" style="margin-top:0">複製過的指令會自動留在這裡，方便下次再用。AI 的回答如果想留下來，可以存回 Judy Notes；不存也完全沒關係。</p>' +
+    return '<section class="card full"><h2>🕘 最近複製的指令</h2><p class="note" style="margin-top:0">複製過的指令會自動留在這裡，方便下次再用。AI 的回答如果想留下來，可以存回 Judy Notes；不存也完全沒關係。</p>' +
       (list.length ? list.map(function (x) {
         return '<div class="line"><div class="lh"><span>' + esc(x.title) + (x.state === 'saved' ? '<span class="tag">✓ 已保存回答</span>' : '') + '</span></div><div class="meta">' + md(dstr(new Date(x.at))) + ' 複製・' + esc(x.purpose || '') + '</div>' +
           '<div class="tb" style="margin-top:6px"><button type="button" class="btn-sm main" data-gresume="' + x.id + '" data-step="1">再用一次指令</button>' + (x.state !== 'saved' ? '<button type="button" class="btn-sm" data-gresume="' + x.id + '" data-step="3">保存 AI 的回答（選用）</button>' : '') + '</div></div>';
       }).join('') : '<div class="empty">還沒有複製過指令。</div>') + '</section>';
   }
   var STAGES7 = [
-    ['s1', '認識我的事業', '讓 AI 掌握你的品牌、優勢和現況', '品牌背景、個人優勢、經營現況整理', '內容是你認同、沒有亂編的事', '把結果貼回「AI 經營背景檔」'],
+    ['s1', '認識我的事業', '讓 AI 掌握你的品牌、優勢和現況', '品牌背景、個人優勢、經營現況整理', '內容是你認同、沒有亂編的事', '把結果貼回「讓 AI 認識我」'],
     ['s2', '了解真正可能買單的客群', '找出誰最需要你、她在什麼情況下會找你', '目標客群、真實痛點、消費情境', '跟你實際遇到的客人對得上', '用這些情境找服務買點'],
     ['s3', '找出服務買點', '把服務特色變成客人看得懂的購買理由', '價值主張、信任依據、Offer 改善方向', '每個買點都有真實依據，沒有保證效果', '用買點規劃獲客路徑'],
     ['s4', '建立行銷漏斗', '從被看見到推薦，每一步該做什麼', '曝光到回訪的獲客路徑', '每一步都有對應的內容形式和觀察方式', '開始累積內容素材'],
@@ -7760,8 +7873,8 @@
     t = t.replace(/生日\s*[:：是]?\s*\d{1,2}\s*[\/月.-]\s*\d{1,2}\s*日?/g, '［生日已移除］').replace(/\b0\d{1,2}[-\s]?\d{3,4}[-\s]?\d{3,4}\b/g, '［電話已移除］');
     return t.replace(/(\+?886[-\s]?|0)9\d{2}[-\s]?\d{3}[-\s]?\d{3}/g, '［電話已移除］').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '［Email 已移除］').replace(/(LINE|line|Line)\s*(ID|id)?\s*[:：]\s*\S+/g, '［聯絡方式已移除］');
   }
-  var AI_PREFIX = '請先根據你目前能取得的過往聊天紀錄，以及我曾經與你討論的品牌定位、服務項目、經營經驗、目標客群、個人優勢、內容偏好及經營困擾，整理與本次任務有關的資訊。\n請善用你已經知道的內容，不需要重新詢問已經確認的資料。\n開始以前，先確認你目前真的掌握哪些資訊。\n請區分已確認的事實、可能過時的資訊、你的推測，以及目前缺少的資料。\n以我最新提供及確認的資訊為準。\n如果你無法取得相關過往聊天紀錄，請直接告訴我，只詢問本次任務真正需要的資訊。\n不得自行編造我的經歷、個性、客群、產品資訊或經營成效。';
-  var AI_SCRATCH = '我會在下面提供我的事業背景。請只根據我提供的資料，不要假設你已經認識我。\n資料不夠的地方，請列出你需要補充的問題（只問這次任務真正需要的），不要自己編造我的經歷、客群、產品或成效。';
+  var AI_PREFIX = '你可能已經從我們過去的對話認識我的工作。請直接用你確定知道的資訊完成這次任務，已經說過的事不用再問我。\n如果你其實沒有我的相關紀錄，就只用下面我提供的資料，不要猜。這次提供的資訊，以這次為準。';
+  var AI_SCRATCH = '下面是我的背景資料，只是讓你了解我；不是每一項都要寫進成品，要不要放，依這次內容的目的決定。\n請只根據我提供的資料，不要假設你已經認識我，也不要編造我的經歷、客群、服務做法或成效。';
   // v2.4：三個經營思考方式，只放進需要的任務，不堆進每一份指令
   // 01 從自身經歷找獲客入口
   var AI_EXP = '找題材或客群時，除了我的專業技術，也看我實際提供過的工作經驗、生活經驗、興趣、技能和觀點，找出它們和潛在客群之間的交集。請分成兩類：①直接和服務有關的題材；②能吸引「和我有共同興趣的潛在客群」的延伸題材——每個延伸題材都要說明它和我的服務之間合理的連結，連不起來就不要硬做跨領域內容。\n個人經歷只能用我提供或確認過的資訊，不要替我編經歷；我沒提供的，可以問我一個問題。受眾仍然是內容的主角，我的經驗是切入角度和真實佐證，不需要每篇都放我的故事。';
@@ -7769,7 +7882,7 @@
   var AI_DIAG = '請依序判斷，不要把我選的表面問題直接當成原因：\n1. 現在實際發生了什麼（引用我提供的資料，寫清楚期間和分母）\n2. 有哪些可能原因（例如新客變少，可能和曝光、看到的人是不是客群、服務需求、信任、價格理解、可預約時間或詢問流程有關）\n3. 目前哪些資料支持、哪些不支持這些原因；同時發生的事不要直接當成因果\n4. 我已經擁有哪些可以利用的資源\n5. 哪一件事現在最值得優先驗證或處理\n6. 做了之後怎麼確認有沒有改善\n只給我一件最值得做的事，其他方向最多列兩項備選。資料不足時，直接說目前不能判斷什麼，以及最值得補的一項資料。\n同時考慮我的經營目標、可工作時間和服務負荷（背景資料有寫就用，沒寫就先問我一句）；不要預設我想增加營收、增加客人、增加發文頻率或擴大規模，也不要一看到沒客人就叫我多發文、一看到營收下降就叫我降價或促銷。';
   // 03 專業與價值的轉譯
   var AI_TRANS = '轉譯時依這次任務選需要的方式，不必每一種都用：專業術語講成白話但不失準確；說明和她生活情境的關係；從特色推到她實際得到的好處，必要條件一起保留；呈現我實際有的判斷、做法和理由，不虛構獨特性；用客人平常會說的話。\n交出前用客人的角度確認（不用寫出來）：她看得出這件事跟自己有什麼關係、可以得到什麼、為什麼值得相信、有哪些適用條件或限制、需要的話下一步怎麼做。不需要每篇都有故事、痛點、反轉、情緒共鳴或 CTA。';
-  var AI_RULES = '寫作要求：\n・用自然、具體的台灣繁體中文，像我本人在說話。不要前言、不要總結、不要「希望對你有幫助」這類收尾。\n・同一個意思只說一次。刪掉空泛形容詞、堆疊的語助詞、不必要的情緒渲染；不說教、不高姿態、不過度安慰，也不要把小事硬拉成人生道理。\n・避免機械式反覆使用「不是……而是……」「你不是不夠努力……」「其實你只是……」「不只是……更是……」「讓我們一起……」這類句型；如果我的品牌語氣本來就會這樣說，以我的語氣為準。\n・不為了共鳴硬套痛點，不製造焦慮，不用假數據、假稀缺；不保證效果、不誇大案例。\n・涉及服務效果、價格、規範、健康安全（禁忌、適不適合做）或品牌承諾時，只用我提供的真實資訊；不確定的標「待確認」。不要把我沒確認過的特色寫進去。\n・我有指定長度、形式或結構時，照我指定的做。\n交出成品前，請先自己檢查一遍（不用把檢查過程寫出來）：有沒有重複或贅詞、有沒有真正回答問題、符不符合我的語氣和受眾的理解程度、能不能換成更具體的情境、事實和限制有沒有保留、這次需不需要 CTA、邀約是否清楚、我拿到後是不是還要大量重寫。\n直接給我整理好的成品；我要求時，才附上分析或修改理由。';
+  var AI_RULES = '寫作要求：\n・用自然、具體的台灣繁體中文，像我本人在說話。不要前言、不要總結、不要「希望對你有幫助」這類收尾。\n・同一個意思只說一次。刪掉空泛形容詞、堆疊的語助詞、不必要的情緒渲染；不說教、不高姿態、不過度安慰，也不要把小事硬拉成人生道理。\n・避免機械式反覆使用「不是……而是……」「你不是不夠努力……」「其實你只是……」「不只是……更是……」「讓我們一起……」這類句型；如果我的品牌語氣本來就會這樣說，以我的語氣為準。\n・不為了共鳴硬套痛點，不製造焦慮，不用假數據、假稀缺；不保證效果、不誇大案例。\n・背景資料是讓你了解我，不是成品一定要出現的內容。價格、服務時間、預約方式、結尾邀請、故事或痛點，都依這次的目的決定要不要放，不是每篇都要有。\n・涉及服務效果、價格、規範、健康安全（禁忌、適不適合做）或品牌承諾時，只用我提供的真實資訊；不確定的就不要寫進成品，需要的話在成品後面問我。不要把我沒確認過的特色寫進去。\n・我有指定長度、形式或結構時，照我指定的做。\n交出成品前，請先自己檢查一遍（不用把檢查過程寫出來）：有沒有重複或贅詞、有沒有真正回答問題、符不符合我的語氣和受眾的理解程度、能不能換成更具體的情境、事實和限制有沒有保留、這次需不需要 CTA、邀約是否清楚、我拿到後是不是還要大量重寫。\n直接給我整理好的成品；我要求時，才附上分析或修改理由。';
   // v2.0：依任務只加入需要的轉譯方式，不把所有理論堆進每一份指令
   var AI_FOCUS = {
     analysis: '這次的重點：把數字說成我看得懂的意思，分清楚事實、推論和待驗證的假設。最後的建議要是我這週真的做得到的下一步。\n' + AI_DIAG,
@@ -7803,7 +7916,8 @@
     var b = [], pf = G().profile;
     if (opt.profile) {
       var lines = PROFILE_F.filter(function (x) { return (pf[x[0]] || '').trim(); }).map(function (x) { return '・' + x[1] + '：' + anonymize(pf[x[0]].trim()); });
-      b.push('【我的事業背景】\n' + (lines.length ? lines.join('\n') : '（還沒有填寫，請先詢問需要的資訊）'));
+      if (!opt.services) { var svn = S().services.filter(function (x) { return !x.archived && x.active !== false; }).map(function (x) { return x.name; }); if (svn.length) lines.push('・我做的服務：' + anonymize(svn.slice(0, 12).join('、')) + '（只是讓你知道我的範圍）'); }
+      b.push('【我的事業背景】\n' + (lines.length ? lines.join('\n') : '（還沒有填寫。先專注在這次的題目，不用問我背景）'));
       // v3.6.4：「設定與備份」裡已經填過的工作室資訊，不用再跟 AI 講一次
       var sto = extra.settings.studio || {}, sl = [['name', '工作室名稱'], ['rules', '預約前注意事項'], ['care', '服務後照護說明']].filter(function (x) { return (sto[x[0]] || '').trim(); }).map(function (x) { return '・' + x[1] + '：' + anonymize(String(sto[x[0]]).trim()); });
       if (sl.length) b.push('【我的工作室資訊（來自我的設定，可以直接引用）】\n' + sl.join('\n'));
@@ -7811,7 +7925,7 @@
     if (opt.services) { var sv = S().services.filter(function (x) { return !x.archived && x.active !== false; }); b.push('【服務項目與目前價格】\n' + (sv.length ? sv.map(function (x) { return '・' + x.name + ' ' + money(x.price) + (x.minutes ? '，約 ' + x.minutes + ' 分鐘' : ''); }).join('\n') : '（還沒有設定）')); }
     if (opt.questions) {
       var F = growthFacts(), tk = topTopics(F, 5), smp = ops.notes.filter(function (n) { return n.type === 'question' || n.type === 'concern'; }).slice(-5).map(function (n) { return '・「' + anonymize(n.text) + '」'; });
-      b.push('【客人常問的問題（已移除可識別個人的資訊）】\n' + (tk.length ? tk.map(function (k) { return '・' + topicLine(F, k); }).join('\n') + '\n' : '') + (smp.length ? '原話：\n' + smp.join('\n') : '（還沒有紀錄）'));
+      if (tk.length || smp.length) b.push('【客人常問的問題（已移除可識別個人的資訊）】\n' + (tk.length ? tk.map(function (k) { return '・' + topicLine(F, k); }).join('\n') + '\n' : '') + (smp.length ? '原話：\n' + smp.join('\n') : ''));
     }
     if (opt.funnel) {
       var F2 = growthFacts();
@@ -7840,7 +7954,7 @@
       caption: '任務：為下面這個素材寫一段 IG Caption，補充影片或貼文沒說完、但對受眾有用的資訊，不必重複內容。前兩行讓人知道為什麼值得看下去；結尾要不要邀請，依這則的主要任務決定。',
       hook: '任務：針對下面這個素材，給我 8 個封面標題或開頭句，用不同切入角度（例如直接說出客人的問題、生活情境、常見誤會、具體做法），每個標註適合哪種受眾狀態。不誇大、不恐嚇，也不要每句都用反轉句型。',
       faq: '任務：把下面這個素材整理成 FAQ，一問一答：先直接回答，再補必要的條件或限制，用我的實際做法，不保證效果。問題要用客人平常的說法。',
-      svcinfo: '任務：把下面這個素材整理成服務說明，讓第一次看到的人自己就能判斷要不要約：適合誰、不適合誰、流程、時間、價格（只用我提供的）、注意事項、怎麼預約。把服務特色說成客人能理解的好處，但保留適用條件和限制。',
+      svcinfo: '任務：把下面這個素材整理成服務說明，讓第一次看到的人自己就能判斷要不要約。依觀眾需要，從這些挑要寫的：適合誰、不適合誰、流程、時間、價格、注意事項、怎麼預約；我沒提供的就不寫。把服務特色說成客人能理解的好處，但保留適用條件和限制。',
       guide: '任務：用下面這個素材當核心，設計一份免費小指南的大綱（標題、重點、最後的下一步）。內容要讓沒有預約的人也真的用得上；最後自然說明需要時可以怎麼找我，不製造虧欠感。可以讓人私訊關鍵字索取。',
       highlight: '任務：把下面這個素材規劃成一組精選動態（3～5 張），讓新客人第一眼就看懂。',
       reply: '任務：幫我寫客服回覆。情境：' + (n ? '客人問了下面這個問題' : '客人詢問服務或價格') + '。\n請給 2 個版本（簡短、完整）。先回答她問的事，再給一個清楚的下一步；需要提供時間時，留 2～3 個位置讓我填已確認的時間，不要自己編時間。',
@@ -7851,7 +7965,7 @@
       cta: '任務：給我 5 個具體、低門檻的下一步寫法（例如私訊關鍵字、二選一時間、收藏備用），標註各自適合哪個顧客階段。也提醒我哪種內容其實不需要 CTA。',
       trust: '任務：幫我規劃建立信任的內容：過程、做法、環境、常見顧慮的回答，各給一個題目與重點。真實回饋只能用客人同意公開的內容。',
       referral: '任務：幫我設計簡單的回訪與推薦流程：服務後感謝訊息、回訪提醒、可以讓客人直接轉傳給朋友的介紹文字或實用資訊。推薦要建立在真實價值和自願分享上；不需要獎勵制度，不給壓力、不製造虧欠感，也不要把「願意推薦」當成已經推薦。',
-      care: '任務：幫我寫服務後的照護提醒訊息，依照我提供的服務，語氣溫和、重點清楚。照護內容請只用我提供的資訊，不確定的標「待確認」。',
+      care: '任務：幫我寫服務後的照護提醒訊息，依照我提供的服務，語氣溫和、重點清楚。照護內容只用我提供的資訊；我沒提供的不要自己寫，在訊息後面列出需要我補的事。',
       batch: '任務：把下面這個素材延伸成三種形式：Reels 口播、輪播文字、限時動態。每一種依它的受眾狀態和主要任務重新寫，不是把同一段文字縮短或切頁；長度、頁數、要不要互動或 CTA 依內容決定，各自標出主要任務。',
       listen: '任務：根據我記錄的客人原話，幫我做需求聆聽整理：哪些需求重複出現、哪些只出現一次；客人在意的是結果、時間、價格、過程還是其他限制；她會用什麼話描述自己的問題。\n請分成：目前可以確認的、仍是假設的；每個假設給一個低成本的驗證方式（例如下次詢問時多問一句，或用限動做一個有目的的選擇題）。',
       interact: '任務：設計 1～2 個參與式內容，讓客人用簡單選擇或自己的話說出需求、比較選項或自我檢查（例如生活情境選擇題、服務選擇指南、自我檢查清單、有明確目的的投票）。\n每個請說明：能幫客人釐清什麼、能幫我驗證哪個假設、結果怎麼解讀（互動數、留言、投票都不等於購買意願）。不要為了互動數而互動。',
@@ -7875,7 +7989,7 @@
     return T[key] || T.block;
   }
   var AI_DEFAULT = { expand: ['profile', 'questions'], listen: ['profile', 'questions'], interact: ['profile', 'questions'], 'case': ['profile', 'services'], check: [], block: ['profile', 'services', 'questions', 'funnel'], offer: ['profile', 'services', 'questions'], plan: ['profile', 'questions'], reels: ['profile', 'questions'], carousel: ['profile', 'questions'], reply: ['profile', 'services'], review: ['profile'], magnet: ['profile', 'services', 'questions'], funnel: ['profile', 'services', 'funnel'], ig: ['profile', 'stats'] };
-  var AI_OPTS = [['profile', 'AI 經營背景檔'], ['services', '服務與價格'], ['questions', '客人常問的問題（匿名）'], ['funnel', '最近 30 天的顧客與預約數'], ['stats', '我記錄的社群數字'], ['money', '這個月收支（預設不帶）']];
+  var AI_OPTS = [['profile', '讓 AI 認識我'], ['services', '服務與價格'], ['questions', '客人常問的問題（匿名）'], ['funnel', '最近 30 天的顧客與預約數'], ['stats', '我記錄的社群數字'], ['money', '這個月收支（預設不帶）']];
   var PROFILE_MAX = 3000, AI_SAVE_MAX = 20000;
   function aiTitle(k) {
     if (k.indexOf('stage:') === 0) { var s0 = STAGES7.find(function (x) { return x[0] === k.slice(6); }); return '第 ' + (STAGES7.indexOf(s0) + 1) + ' 步：' + s0[1]; }
@@ -7900,11 +8014,11 @@
   function aiDest(base, ctx) {
     return { s1: 'profile:brand', bio: 'profile:brand', check: 'profile:brand', s2: 'profile:target', s3: 'profile:features', offer: 'profile:features' }[base] || 'note';
   }
-  var DEST_LABEL = function (d) { if (d === 'note') return '內容素材庫'; if (d.indexOf('profile:') === 0) return 'AI 經營背景檔：' + PROFILE_F.find(function (x) { return x[0] === d.slice(8); })[1]; if (d.indexOf('tpl:') === 0) return '常用訊息：' + MSG_NAME[d.slice(4)]; return d; };
+  var DEST_LABEL = function (d) { if (d === 'note') return '內容素材庫'; if (d.indexOf('profile:') === 0) return '讓 AI 認識我：' + PROFILE_F.find(function (x) { return x[0] === d.slice(8); })[1]; if (d.indexOf('tpl:') === 0) return '常用訊息：' + MSG_NAME[d.slice(4)]; return d; };
   function aiOpen(key, ctx) {
     ctx = ctx || {};
     if (ctx.nid && !ops.notes.some(function (n) { return n.id === ctx.nid; })) ctx.nid = '';
-    var base = key.replace(/^(q:|stage:|res:)/, ''), def = ctx.nid ? ['profile', 'services'] : (AI_DEFAULT[base] || (key.indexOf('stage:') === 0 ? ['profile', 'services', 'questions', 'funnel'] : ['profile', 'services', 'questions']));
+    var base = key.replace(/^(q:|stage:|res:)/, ''), needPrice = ['reply', 'faq', 'svcinfo'].indexOf(ctx.fmt) >= 0, def = base === 'fmt' ? ['profile', 'questions'].concat(needPrice ? ['services'] : []) : ctx.nid ? ['profile'].concat(needPrice ? ['services'] : []) : (AI_DEFAULT[base] || (key.indexOf('stage:') === 0 ? ['profile', 'services', 'questions', 'funnel'] : ['profile', 'services', 'questions']));
     toolCtx = { type: 'ai', key: key, ctx: ctx, opts: {}, dirty: false, meta: aiMeta(key, ctx) };
     if (ctx.quick && ctx.topic) def = def.filter(function (k) { return k !== 'questions'; });
     def.forEach(function (k) { toolCtx.opts[k] = true; });
@@ -7915,13 +8029,13 @@
       '<details class="ai-pvd"><summary>ⓘ 看看會拿到什麼</summary>' + aiPreview(m, ctx, key) + '</details></div>' +
       (ctx.fromStudio ? '<button type="button" class="linkbtn" id="aiBackStudio">← 回四宮格換個方式</button>' : '') +
       '<div class="ai-step lite ai-main">' +
-      '<button type="button" class="btn-save dark ai-copy" id="aiCopy">📋 複製個人化 AI 指令</button><div id="aiCopyMsg"></div>' +
+      '<div id="aiModeAsk"></div><button type="button" class="btn-save dark ai-copy" id="aiCopy">📋 複製個人化 AI 指令</button><div id="aiCopyMsg"></div><div id="aiModeLine" class="meta" style="margin:6px 0"></div>' +
       '<details class="ai-privacy"><summary>🔒 不會帶入客人的姓名、電話、LINE、生日</summary><div class="meta">素材裡的姓名與聯絡方式也會盡量自動遮蔽，但無法保證移除所有私人資訊。分享或貼出前，請打開「看／修改完整指令」確認一下。</div></details>' +
       '<ol class="ai-flow" aria-label="使用步驟"><li class="on"><i>1</i>複製</li><li><i>2</i>貼到 AI</li><li><i>3</i>想留再存回來<small>可略過</small></li></ol>' +
       '<details class="ai-sec-d"><summary>ⓘ 這份指令會帶入什麼</summary><div class="ai-sec"><div class="ai-why"><b>為什麼這樣做：</b>' + esc(m.why) + '</div>' +
       '<div class="ai-bring"><b>會帶入：</b><span id="aiDataSum" class="ai-chips"></span><button type="button" class="linkbtn" id="aiOptGo">調整</button></div></div></details>' +
       '<details class="adv" id="aiOptDet"><summary>調整要帶入的資料</summary>' +
-      '<label>你的 AI 知道你的事業嗎？</label><div class="chips" id="aiMode">' + [['memory', '知道（用平常的 AI）'], ['scratch', '不知道（附上背景）']].map(function (x) { return '<button type="button" data-aimode="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<label>你的 AI 認識你的工作嗎？</label><div class="chips" id="aiMode">' + [['memory', 'AI 已經很了解我的工作'], ['scratch', 'AI 還不太認識我']].map(function (x) { return '<button type="button" data-aimode="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
       '<label>要帶入哪些資料？<span class="opt">（客人姓名、電話、LINE、生日一律不會帶入）</span></label><div class="chips" id="aiOpts">' + AI_OPTS.map(function (o) { return '<button type="button" data-aiopt="' + o[0] + '">' + esc(o[1]) + '</button>'; }).join('') + '</div>' +
       (ctx.fmt && ctx.fmt !== 'batch' ? '<label for="aiNote">要用哪一則素材？</label><select id="aiNote"><option value="">不使用素材，請 AI 依我的背景先提出題材</option>' + ideas.map(function (n) { return '<option value="' + esc(n.id) + '"' + (n.id === ctx.nid ? ' selected' : '') + '>' + esc((NOTE_LABEL[n.type] || '') + '：' + (n.text.length > 30 ? n.text.slice(0, 30) + '…' : n.text)) + '</option>'; }).join('') + '</select>' : '') +
       '</details>' +
@@ -7933,7 +8047,7 @@
       '<label for="aiBack">將 AI 回答中值得保留的內容複製到這裡</label><textarea id="aiBack" style="min-height:calc(120px * var(--fs))"></textarea><div class="meta" id="aiBackCount"></div>' +
       '<label for="aiDest">存到哪裡？</label><select id="aiDest">' + opts.map(function (d) { return '<option value="' + d + '"' + (d === dest ? ' selected' : '') + '>' + esc(DEST_LABEL(d)) + (d === dest ? '（建議）' : '') + '</option>'; }).join('') + '</select>' +
       '<div id="aiDestHow"></div><div class="tb" style="margin-top:8px"><button type="button" class="btn-sm main" id="aiSave">儲存成果</button></div><div id="aiSaveMsg"></div>' +
-      '<div id="aiUsedWrap"></div><div class="meta">也可以先關掉；指令會留在「我的獲客系統 → 🕘 最近用過的指令」，想保存時再貼。</div></details>');
+      '<div id="aiUsedWrap"></div><div class="meta">也可以先關掉；指令會留在「發文與回覆 → 🕘 最近複製的指令」，想保存時再貼。</div></details>');
     renderAi(true); renderAiDest();
     if (ctx.step === 3) setTimeout(function () { $('aiBack').scrollIntoView({ block: 'center' }); $('aiBack').focus(); }, 30);
   }
@@ -7941,7 +8055,7 @@
   // v3.3：成果示意改成具體的樣子（標明是示意；用你記下的原話，沒有就用通用說法；不假裝 AI 已經寫好）
   // 每種任務一個固定示例（不是 AI 寫的，只讓你知道會拿到什麼、可以怎麼用）
   var EX_TASK = {
-    s1: [[['品牌一句話', '一個人經營、只接預約，讓客人安心又不被推銷'], ['你的優勢', '例如：說明清楚、做法細心、時間彈性'], ['現在的狀況', '客人從哪裡來、哪裡卡住']], '確認後存進背景檔，之後每個指令都會自動帶入'],
+    s1: [[['品牌一句話', '一個人經營、只接預約，讓客人安心又不被推銷'], ['你的優勢', '例如：說明清楚、做法細心、時間彈性'], ['現在的狀況', '客人從哪裡來、哪裡卡住']], '確認後存進背景資料，之後每個指令都會自動帶入'],
     s2: [[['最需要你的人', '例如：第一次嘗試、怕被推銷的上班族'], ['她什麼時候會找你', '例如：換季前、重要活動前'], ['她最擔心的', '價格、效果、隱私']], '寫內容時知道是在跟誰說話'],
     s3: [[['購買理由', '例如：全程一對一、不推銷'], ['為什麼可以相信', '你的做法或真實回饋（要你確認）'], ['可以調整的地方', '例如：初次方案說得更清楚']], '放進服務說明、自介和貼文'],
     s4: [[['被看見', '用客人常問的問題做短內容'], ['開始信任', '分享你的做法和環境'], ['預約與回訪', '清楚的預約方式、回訪提醒']], '知道每一步該發什麼'],
@@ -7962,14 +8076,14 @@
     listen: [[['常出現的需求', '例如：怕痛、怕尷尬'], ['還只是猜測的', '要再問客人確認的地方']], '寫內容和改服務說明時用'],
     review: [[['哪裡可以改', '開頭 3 秒還不夠清楚'], ['怎麼改', '直接說出客人的問題']], '改好再發'],
     interact: [[['限動投票', '「你比較在意價格還是效果？」'], ['問答貼紙', '「第一次來最想知道什麼？」']], '收到的回答可以變成新素材'],
-    reels: [[['開頭 3 秒', '客人問過的一句話'], ['中間', '你實際怎麼做'], ['結尾', '想知道適不適合自己，私訊我']], '拍好後發在 IG 或其他短影音'],
+    reels: [[['開頭 3 秒', '客人問過的一句話'], ['中間', '你實際怎麼做'], ['結尾', '一句收尾（需要時才邀請）']], '拍好後發在 IG 或其他短影音'],
     carousel: [[['第 1 頁', '客人的問題'], ['第 2～4 頁', '一頁一個重點'], ['最後一頁', '收藏起來，需要時再問我']], '發成 IG 圖文'],
     reply: [[['先回答', '直接回答客人的問題'], ['再補充', '價格、時間或注意事項'], ['下一步', '想約的話，回我方便的時間']], '客人問時直接貼上'],
     funnel: [[['被看見', '一則短內容'], ['開始信任', '一則過程或做法'], ['預約', '清楚的預約方式']], '知道下週先發哪一種'],
     ig: [[['簡介', '你是誰、幫誰、怎麼預約'], ['精選動態', '價格、常見問題、交通']], '照著改 IG 主頁'],
     case: [[['客人原本的困擾', '（要你提供、並經客人同意）'], ['你怎麼處理', '你的做法'], ['結果', '只寫真實情況，不保證效果']], '發成一則案例分享'],
     expand: [[['直接解決', '例如：第一次做之前可以先準備什麼'], ['延伸', '同一群人生活中的相關困擾'], ['擴大', '同一群人也在意的其他需求']], '挑一題直接發；第一題的草稿已經寫好'],
-    check: [[['AI 已經知道', '你的服務與價格'], ['AI 還不知道', '你的優勢、客群']], '把缺的補進背景檔，AI 才不會亂編']
+    check: [[['AI 已經知道', '你的服務與價格'], ['AI 還不知道', '你的優勢、客群']], '把缺的補進背景資料，AI 才不會亂編']
   };
   var FMT_USE = { reels: '拍好後發在 IG 或其他短影音', carousel: '發成 IG 圖文', story: '發限時動態，可以收進精選', caption: '當貼文文字', hook: '用在影片封面或第一句', reply: '客人問時直接貼上', faq: '放進精選動態或客服回覆', svcinfo: '客人問服務時直接傳', guide: '客人加 LINE 時送給她', highlight: '放進 IG 精選動態' };
   function aiPreview(m, ctx, key) {
@@ -7980,7 +8094,7 @@
     var tq = ctx.topic ? String(ctx.topic).replace(/\s+/g, ' ').trim() : ''; if (tq.length > 26) tq = tq.slice(0, 26) + '…';
     var Q = q ? '「' + q + '」' : tq ? '「' + tq + '」' : ctx.pastId ? '你以前做好的內容' : '一個客人常問的問題', sv = ctx.svc ? S().services.find(function (x) { return x.id === ctx.svc; }) : null;
     var EX = {
-      reels: [['開頭 3 秒', Q], ['中間', '你實際怎麼做、要注意什麼'], ['結尾', '想知道適不適合自己，私訊我']],
+      reels: [['開頭 3 秒', Q], ['中間', '你實際怎麼做、要注意什麼'], ['結尾', '一句收尾（需要時才邀請）']],
       carousel: [['第 1 頁', Q], ['第 2～4 頁', '一頁一個重點'], ['最後一頁', '收藏起來，需要時再問我']],
       story: [['畫面', '一張照片或純文字背景'], ['文字', q ? Q + '你也想過嗎？' : '你也有這個困擾嗎？'], ['互動', '投票或問答貼紙']],
       caption: [['第一句', Q], ['中間', '你的經驗或做法'], ['結尾', '一句溫和的邀請']],
@@ -8005,7 +8119,7 @@
   function aiDataSummary() {
     var tc = toolCtx, o = tc.opts, pf = G().profile, out = [];
     out.push(tc.mode === 'memory' ? '請 AI 先整理它能取得的你的資訊' : '附上你的背景資料');
-    if (o.profile) out.push('背景檔 ' + PROFILE_F.filter(function (x) { return (pf[x[0]] || '').trim(); }).length + ' 項');
+    if (o.profile) out.push('背景資料 ' + PROFILE_F.filter(function (x) { return (pf[x[0]] || '').trim(); }).length + ' 項');
     if (o.services) out.push('服務與價格 ' + S().services.filter(function (x) { return !x.archived && x.active !== false; }).length + ' 項');
     if (o.questions) out.push('客人常問的問題（匿名）');
     if (o.funnel) out.push('最近 30 天的顧客與預約數');
@@ -8035,15 +8149,15 @@
     var n = ctx.nid ? ops.notes.find(function (x) { return x.id === ctx.nid; }) : null;
     if (n) parts.push('【素材（來自我的紀錄，已盡量遮蔽個人資訊）】\n類型：' + NOTE_LABEL[n.type] + (n.topic ? '・' + n.topic : '') + '\n內容：「' + anonymize(n.text) + '」' + (ctx.fmt && FMT_NAME[ctx.fmt] ? '\n要做成：' + FMT_NAME[ctx.fmt] + '（' + (FORMATS.find(function (x) { return x[0] === ctx.fmt; }) || [])[2] + '）' : ''));
     if (ctx.pastId) { var px = ops.notes.find(function (x) { return x.id === ctx.pastId; }); if (px) parts.push('【我以前做好的成果（' + (FMT_NAME[px.aiFmt] || '成果') + '，已盡量遮蔽個人資訊）】\n請以這份為基礎，改寫成新的形式。保留原本的重點與我的說法，依新形式調整長度與結構；不要整段照抄，也不要加入原文沒有的事實或效果。\n「' + anonymize(String(px.text)) + '」'); }
-    if (!n && !ctx.pastId && ctx.topic) parts.push(({ insp: '【題材（通用靈感，不是我客人的真實紀錄）】', own: '【題材（我自己想的）】', past: '【題材（我以前做過的內容，請換一種形式重新整理，不要整段照抄）】' }[ctx.topicSrc] || '【題材】') + '\n「' + anonymize(String(ctx.topic)) + '」\n請用我的服務、品牌背景與專業經驗來寫。流程、注意事項、效果等細節，若我沒有提供，請先問我，不可虛構；也不要寫成「很多客人問」或編造客人案例。');
-    else if (!n && !ctx.pastId && ctx.fmt && ctx.fmt !== 'batch' && !ctx.svc) parts.push('【題材】目前沒有現成素材。請根據你能取得的過往聊天紀錄、我的品牌背景、專業經驗、服務與目標客群，先提出 3 個題材讓我選，再完成。資料不足時只問必要的問題。不可虛構客人案例、服務成效或消費者需求。');
-    var CONDTX = { busy: '今天時間很少：請給我 10 分鐘內能完成的版本，步驟越少越好。', noface: '我不露臉：畫面只用手部、環境、過程、文字或照片，不要安排需要露臉的鏡頭。', video: '我想拍影片但不知道拍什麼：請給我分鏡，每個鏡頭拍什麼、拍幾秒、畫面上放什麼字。', book: '這篇希望帶來預約：結尾清楚邀請預約並附預約方式，不要用催促或限時的說法。', novideo: '我不擅長拍影片：優先用圖文、照片或文字；真的需要影片時，給我最簡單、不用剪輯的拍法。' };
+    if (!n && !ctx.pastId && ctx.topic) parts.push(({ insp: '【題材（通用靈感，不是我客人的真實紀錄）】', own: '【題材（我自己想的）】', past: '【題材（我以前做過的內容，請換一種形式重新整理，不要整段照抄）】' }[ctx.topicSrc] || '【題材】') + '\n「' + anonymize(String(ctx.topic)) + '」\n請從觀眾的角度回答這個題目。我沒提供的流程、注意事項、效果，不要寫成我的做法；也不要寫成「很多客人問」或編造客人案例。');
+    else if (!n && !ctx.pastId && ctx.fmt && ctx.fmt !== 'batch' && !ctx.svc) parts.push('【題材】目前沒有現成素材。請依我的服務和客群，挑一個觀眾最用得到的題材直接寫完，另外在最後列 2 個備選題材。不可虛構客人案例、服務成效或消費者需求。');
+    var CONDTX = { busy: '今天時間很少：請給我 10 分鐘內能完成的版本，步驟越少越好。', noface: '我不露臉：畫面只用手部、環境、過程、文字或照片，不要安排需要露臉的鏡頭。', video: '我想拍影片但不知道拍什麼：請給我分鏡，每個鏡頭拍什麼、拍幾秒、畫面上放什麼字。', book: '這篇希望帶來預約：結尾清楚邀請預約；預約方式用我提供的，沒提供就寫「私訊我」，不要用催促或限時的說法。', novideo: '我不擅長拍影片：優先用圖文、照片或文字；真的需要影片時，給我最簡單、不用剪輯的拍法。' };
     var CONTENT_KEYS = /^(stage:s[4-6]|res:(reach|trust|magnet|faq|offer|bio)|q:(reels|carousel|plan|interact|magnet|expand)|reels|carousel|plan|interact)$/;
     if (!ctx.cond && (ctx.fmt || CONTENT_KEYS.test(tc.key))) ctx = Object.assign({}, ctx, { cond: ['noface', 'novideo'].filter(prefOn) });
     if (ctx.cond && ctx.cond.length) parts.push('【我的狀況】\n' + ctx.cond.filter(function (k) { return CONDTX[k]; }).map(function (k) { return '・' + CONDTX[k]; }).join('\n'));
-    if (ctx.svc) { var sx = S().services.find(function (x) { return x.id === ctx.svc; }); if (sx) parts.push('【要介紹的服務（來自我的設定）】\n名稱：' + sx.name + '\n價格：' + money(sx.price || 0) + (sx.minutes ? '\n服務時間：約 ' + sx.minutes + ' 分鐘' : '') + '\n請依我的品牌背景寫出服務說明；療程細節、效果或注意事項若我沒有提供，請先問我，不可自行補充或保證效果。'); }
+    if (ctx.svc) { var sx = S().services.find(function (x) { return x.id === ctx.svc; }); if (sx) parts.push(ctx.svcIntro || ctx.fmt === 'svcinfo' ? '【這次要介紹的服務（來自我的設定）】\n名稱：' + sx.name + '\n價格：' + money(sx.price || 0) + (sx.minutes ? '\n服務時間：約 ' + sx.minutes + ' 分鐘' : '') + '\n價格和時間要不要寫進成品，依形式和觀眾需要決定（服務說明通常會放，短影片不一定）。我沒提供的療程細節、效果或注意事項，不要自己補，也不保證效果。' : '【這個題目和我的「' + sx.name + '」有關】\n這只是背景，這次不是要推銷：不用介紹這項服務，也不用放價格、服務時間或預約方式' + (ctx.cond && ctx.cond.indexOf('book') >= 0 ? '（但我說了這篇希望帶來預約，結尾可以自然邀請）' : '') + '。'); }
     if (ctx.angle && ANGLE[ctx.angle]) { var ag = ANGLE[ctx.angle], same = n && (n.type === 'question' || n.type === 'concern') ? ops.notes.filter(function (x) { return (x.type === 'question' || x.type === 'concern') && x.topic && x.topic === n.topic; }).length : 0;
-      parts.push('【切入角度：' + ag.name + '】\n・讓看的人得到：' + ag.get + '\n・回應的疑慮：' + ag.doubt + '\n・想降低的阻力：' + ag.barrier + '\n・建議結構：' + ag.write + '\n・注意：' + (same >= 2 ? '我的紀錄裡同一個主題被記過 ' + same + ' 次，可以說「常有人問」，但不要誇大次數。' : '這個問題在我的紀錄裡只記過 1 次，不要寫成「很多客人都會問」。') + '不可虛構客人案例、服務成效或數據；需要我的實際做法而我沒提供時，用【請補：○○】標出來。'); }
+      parts.push('【切入角度：' + ag.name + '】\n・讓看的人得到：' + ag.get + '\n・回應的疑慮：' + ag.doubt + '\n・想降低的阻力：' + ag.barrier + '\n・可以參考的結構（不一定照用，結尾要不要邀請依目的決定）：' + ag.write + '\n・注意：' + (same >= 2 ? '我的紀錄裡同一個主題被記過 ' + same + ' 次，可以說「常有人問」，但不要誇大次數。' : '這個問題在我的紀錄裡只記過 1 次，不要寫成「很多客人都會問」。') + '不可虛構客人案例、服務成效或數據；需要我的實際做法而我沒提供時，不要寫成我的做法；用一般說法，或在成品後面問我。'); }
     parts.push(aiTask(ctx.fmt ? ctx.fmt : tc.key, ctx));
     var fk = aiFocusKey(tc.key, ctx); if (fk && AI_FOCUS[fk]) parts.push(AI_FOCUS[fk]);
     aiFocusExtra(tc.key, ctx).forEach(function (x) { if (parts.indexOf(x) < 0 && !(fk === 'analysis' && x === AI_DIAG) && !(['offer', 'content'].indexOf(fk) >= 0 && x === AI_TRANS)) parts.push(x); });
@@ -8053,8 +8167,8 @@
     return parts.join('\n\n');
   }
   // v3.6.4：從「我想發文」一鍵取得的指令 → 先直接給草稿；缺的地方標【請補】，最後最多問 2 題
-  var AI_QUICK_HEAD = '請直接幫我完成下面這件事，先給我一份可以用的草稿。\n資料少也要先給，不要拒絕，也不要要求我先補資料。不重要的細節直接省略，或改成可靠的一般說法；只有價格、預約方式、服務實際怎麼做、健康安全這類不能猜的地方，才用【請補：○○】標出來讓我自己填。\n不要編造我的經歷、客群、客人案例、服務細節、效果或數據。\n最後最多只問我 2 個最關鍵的問題；不需要問就不要問。';
-  var AI_RULES_SHORT = '寫作要求：\n・用自然、具體的台灣繁體中文，像我本人在說話；不要前言和總結。\n・同一個意思只說一次，不說教、不製造焦慮、不用假數據或假稀缺。\n・不保證效果、不誇大；服務效果、價格、規範，以及健康安全（禁忌、適不適合做），只用我提供的資訊，不要自己猜。\n・直接給我整理好的成品。';
+  var AI_QUICK_HEAD = '請直接完成下面這件事，先給我一份可以直接用的成品。\n・資料少也先寫，不要拒絕，也不要要求我先補資料；不影響這次主題的細節直接省略。\n・我沒提供的服務流程、效果、健康安全（禁忌、適不適合做）：不要寫成我的做法，也不要自己猜；用一般人都適用的說法，或乾脆不寫。\n・成品裡不要留空格或【請補】讓我填。真的需要我確認的事，放在成品後面，最多問 2 題；不需要就不要問。\n・如果缺的資訊關係到安全或事實，沒辦法安全地寫，就直接告訴我缺什麼，不要硬寫。';
+  var AI_RULES_SHORT = '寫作要求：\n・用自然、具體的台灣繁體中文，像我本人在說話；不要前言和總結。\n・同一個意思只說一次，不說教、不製造焦慮、不用假數據或假稀缺。\n・背景資料是讓你了解我，不是成品一定要出現的內容；價格、服務時間、預約方式、結尾邀請，依這次的目的決定要不要放。\n・不保證效果、不誇大；服務效果、價格、規範，以及健康安全，只用我提供的資訊。\n・直接給我整理好的成品。';
   var AI_DIAG_HEAD = '請先根據我提供的資料，直接給我初步的判斷和最值得先做的一件事；資料少也要先給，不要要求我先補資料。\n資料不夠的地方，標成【待確認：○○】，不要編造原因或數字。\n最後最多只問我 2 個最關鍵的問題；不需要問就不要問。';
   function quickParts(parts, short, diag) {
     var head = diag ? AI_DIAG_HEAD : AI_QUICK_HEAD;
@@ -8062,12 +8176,7 @@
       if (x === AI_SCRATCH) return head;
       if (x === AI_PREFIX) return AI_PREFIX + '\n' + head;
       if (short && x === AI_RULES) return AI_RULES_SHORT;
-      return x.replace('（還沒有填寫，請先詢問需要的資訊）', '（還沒有填寫）')
-        .replace(/若我沒有提供，請先問我，不可虛構/g, '若我沒有提供，用【請補：○○】標出來，不可虛構')
-        .replace(/若我沒有提供，請先問我，不可自行補充或保證效果/g, '若我沒有提供，用【請補：○○】標出來，不可自行補充或保證效果')
-        .replace('沒寫就先問我一句', '沒寫就先用一般情況寫，並標出來')
-        .replace('資料不足時只問必要的問題', '資料不足的地方用【請補：○○】標出來')
-        .replace('我沒提供的，可以問我一個問題', '我沒提供的，用【請補：○○】標出來');
+      return x;
     });
   }
   function renderAi(force) {
@@ -8076,6 +8185,9 @@
     document.querySelectorAll('#aiOpts [data-aiopt]').forEach(function (b) { var on = !!tc.opts[b.getAttribute('data-aiopt')]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.textContent = b.textContent.replace(/^✓ /, ''); });
     $('aiDataSum').innerHTML = aiDataSummary().map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('');
     $('aiUsedWrap').innerHTML = tc.ctx.nid && FMT_NAME[tc.ctx.fmt] ? '<div class="tb" style="margin-top:6px"><button type="button" class="btn-sm" id="aiUsed">這則素材我已經用在「' + esc(FMT_NAME[tc.ctx.fmt]) + '」</button></div>' : '';
+    var gm = G().aiMode, pfN = PROFILE_F.filter(function (x) { return (G().profile[x[0]] || '').trim(); }).length;
+    $('aiModeAsk').innerHTML = gm ? '' : '<div class="ask-box" style="margin:0 0 10px"><b>第一次用，先選一個（之後會記住）：</b><div class="kiosk" style="margin-top:8px"><button type="button" data-aimode="memory">🤝 AI 已經很了解我的工作<small>平常就有和它聊工作、品牌或客人（光是有登入不一定算）</small></button><button type="button" data-aimode="scratch">🌱 AI 還不太認識我<small>第一次用、沒登入，或不確定就選這個</small></button></div></div>';
+    $('aiModeLine').innerHTML = gm ? '目前：' + (tc.mode === 'memory' ? 'AI 已經很了解我的工作（指令比較短）' : 'AI 還不太認識我（會附上你的背景資料）') + '　<button type="button" class="linkbtn" data-aimodeswap="1">換一個</button>' + (tc.mode !== 'memory' && !pfN ? '<div>還沒寫背景，內容會比較通用。想更像你，有空再到「讓 AI 認識我」寫幾句就好。</div>' : '') : '';
     tc.built = buildAi();
     if (force || !tc.dirty) { $('aiText').value = tc.built; tc.dirty = false; $('aiDirty').innerHTML = ''; }
     else $('aiDirty').innerHTML = '<div class="warn" style="display:block">你改過指令，剛才的資料選項<b>沒有</b>覆蓋你的修改。<div class="tb" style="margin-top:6px"><button type="button" class="btn-sm" id="aiRebuild">重新組合指令（會取代你的修改）</button></div></div>';
@@ -8118,14 +8230,15 @@
   });
   $('toolBody').addEventListener('click', function (e) {
     var tc = toolCtx; if (!tc || tc.type !== 'ai') return;
-    var m = e.target.closest('[data-aimode]'); if (m) { tc.mode = m.getAttribute('data-aimode'); renderAi(); return; }
+    var m = e.target.closest('[data-aimode]'); if (m) { tc.mode = m.getAttribute('data-aimode'); var er6 = commit(function () { G().aiMode = tc.mode; }); if (er6) alert(er6); var cp = !!tc.copied; renderAi(); if (cp && !tc.dirty) $('aiCopy').click(); else toast('記住了，之後都用這個方式', false); return; }
+    if (e.target.closest('[data-aimodeswap]')) { tc.mode = tc.mode === 'memory' ? 'scratch' : 'memory'; var er7 = commit(function () { G().aiMode = tc.mode; }); if (er7) alert(er7); var cp2 = !!tc.copied; renderAi(); if (cp2 && !tc.dirty) $('aiCopy').click(); return; }
     var o = e.target.closest('[data-aiopt]'); if (o) { var k = o.getAttribute('data-aiopt'); tc.opts[k] = !tc.opts[k]; renderAi(); return; }
     if (e.target.id === 'aiRebuild') { renderAi(true); return; }
     if (e.target.id === 'aiOptGo') { var sd = e.target.closest('details'); if (sd) sd.open = true; $('aiOptDet').open = true; $('aiOptDet').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     var hw = e.target.closest('[data-aihow]'); if (hw) { document.querySelectorAll('#aiDestHow [data-aihow]').forEach(function (b) { b.classList.toggle('on', b === hw); b.setAttribute('aria-pressed', b === hw); b.textContent = b.textContent.replace(/^✓ /, ''); }); aiCount(); return; }
     if (e.target.id === 'aiCopy') {
       copyText($('aiText').value, function (ok) {
-        if (ok) { var er = recordRecent(tc); renderGrowth(); document.querySelectorAll('.ai-flow li').forEach(function (li, i) { li.classList.toggle('done', i === 0); li.classList.toggle('on', i === 1); }); $('aiCopyMsg').innerHTML = aiNextHtml(); var s2 = document.querySelector('#toolBody .ai-step2'); if (s2) s2.style.display = 'none'; $('aiCopy').textContent = '📋 再複製一次'; $('aiCopy').className = 'btn-cancel ai-copy'; $('aiCopy').style.width = '100%'; if (er) $('aiCopyMsg').innerHTML += '<div class="disc">（這次沒有記到「最近用過的指令」：' + esc(er) + '）</div>'; }
+        if (ok) { tc.copied = true; var er = recordRecent(tc); renderGrowth(); document.querySelectorAll('.ai-flow li').forEach(function (li, i) { li.classList.toggle('done', i === 0); li.classList.toggle('on', i === 1); }); $('aiCopyMsg').innerHTML = aiNextHtml(); var s2 = document.querySelector('#toolBody .ai-step2'); if (s2) s2.style.display = 'none'; $('aiCopy').textContent = '📋 再複製一次'; $('aiCopy').className = 'btn-cancel ai-copy'; $('aiCopy').style.width = '100%'; if (er) $('aiCopyMsg').innerHTML += '<div class="disc">（這次沒有記到「最近複製的指令」：' + esc(er) + '）</div>'; }
         else { $('aiCopyMsg').innerHTML = '<div class="warn" style="display:block">這個瀏覽器不允許自動複製。請打開「看／修改完整指令」，長按或全選文字自己複製。</div>'; $('aiPrevDet').open = true; }
         if (!ok) toast('無法自動複製，請手動複製', false);
       });
@@ -8146,7 +8259,7 @@
         if (it) { it.state = 'saved'; it.savedAt = Date.now(); it.dest = d; }
       });
       if (er2) { $('aiSaveMsg').innerHTML = '<div class="disc">' + esc(er2) + '</div>'; return; }
-      closeTool(); renderAll(); toast('已存到「' + DEST_LABEL(d) + '」' + (d === 'note' ? '（標示來源：AI・' + tc.meta.what + '）' : ''), true, { label: '在書房查看', fn: function () { showShelf(d === 'note' ? 'ai' : d.indexOf('tpl:') === 0 ? 'tpl' : d.indexOf('profile:') === 0 ? 'prof' : ''); } });
+      closeTool(); renderAll(); toast('已存到「' + DEST_LABEL(d) + '」' + (d === 'note' ? '（標示來源：AI・' + tc.meta.what + '）' : ''), true, { label: '看我存的內容', fn: function () { showShelf(d === 'note' ? 'ai' : d.indexOf('tpl:') === 0 ? 'tpl' : d.indexOf('profile:') === 0 ? 'prof' : ''); } });
     }
     if (e.target.id === 'aiUsed') {
       var n = ops.notes.find(function (x) { return x.id === tc.ctx.nid; }), f = tc.ctx.fmt;
@@ -8170,8 +8283,8 @@
     var gp = g('[data-gpref]'); if (gp) { var pk = gp.getAttribute('data-gpref'), er5 = commit(function () { G()[PREF_KEY[pk]] = !G()[PREF_KEY[pk]]; }); if (er5) { alert(er5); return; } delete contentCond.tmp[pk]; renderGrowth(); toast(prefOn(pk) ? '已記住，之後所有內容指令都會套用' : '已取消這個偏好', true); return; }
     var js = g('[data-jstage]'); if (js) { var jk = js.getAttribute('data-jstage'); journeySel = journeySel === jk ? '' : jk; renderGrowth(); return; }
     var rp = g('[data-greply]'); if (rp) { var rk = rp.getAttribute('data-greply'); replyTpl = replyTpl === rk ? '' : rk; renderGrowth(); return; }
-    var sv = g('[data-gsvc]'); if (sv) { var x0 = S().services.find(function (x) { return x.id === sv.getAttribute('data-gsvc'); }); if (x0) aiOpen('fmt', { fmt: sv.getAttribute('data-f'), svc: x0.id, title: '介紹「' + x0.name + '」' }); return; }
-    var rs = g('[data-gres]'); if (rs) { var k2 = rs.getAttribute('data-gres'), v2 = rs.getAttribute('data-st'); growthResOpen = k2; var was2 = G().res[k2]; var er = commit(function () { G().res[k2] = v2; }); if (er) alert(er); renderGrowth(); if (!er && v2 === 'done' && was2 !== 'done') { var rn = RESOURCES.find(function (r) { return r[0] === k2; }); toast('✓「' + rn[1] + '」放進經營書架了\n之後客人問到、要發文或回覆時，都可以直接拿來用。', true, { label: '在書房查看', fn: function () { showShelf('res'); } }); } else if (!er && was2 !== v2) { var rn2 = RESOURCES.find(function (r) { return r[0] === k2; }); toast('已把「' + rn2[1] + '」改成「' + ((RES_ST.find(function (x) { return x[0] === v2; }) || [0, v2])[1]) + '」', true); } return; }
+    var sv = g('[data-gsvc]'); if (sv) { var x0 = S().services.find(function (x) { return x.id === sv.getAttribute('data-gsvc'); }); if (x0) aiOpen('fmt', { fmt: sv.getAttribute('data-f'), svc: x0.id, svcIntro: true, title: '介紹「' + x0.name + '」' }); return; }
+    var rs = g('[data-gres]'); if (rs) { var k2 = rs.getAttribute('data-gres'), v2 = rs.getAttribute('data-st'); growthResOpen = k2; var was2 = G().res[k2]; var er = commit(function () { G().res[k2] = v2; }); if (er) alert(er); renderGrowth(); if (!er && v2 === 'done' && was2 !== 'done') { var rn = RESOURCES.find(function (r) { return r[0] === k2; }); toast('✓「' + rn[1] + '」放進經營書架了\n之後客人問到、要發文或回覆時，都可以直接拿來用。', true, { label: '看我存的內容', fn: function () { showShelf('res'); } }); } else if (!er && was2 !== v2) { var rn2 = RESOURCES.find(function (r) { return r[0] === k2; }); toast('已把「' + rn2[1] + '」改成「' + ((RES_ST.find(function (x) { return x[0] === v2; }) || [0, v2])[1]) + '」', true); } return; }
     var md0 = g('[data-gmode]'); if (md0) { var er2 = commit(function () { G().aiMode = md0.getAttribute('data-gmode'); }); if (er2) alert(er2); renderGrowth(); return; }
     var sg = g('[data-gstage]'); if (sg) { var k3 = sg.getAttribute('data-gstage'), was3 = !!G().stages[k3], er3 = commit(function () { var st = G().stages; if (st[k3]) delete st[k3]; else st[k3] = todayStr(); }); if (er3) { alert(er3); return; } if (!was3 && growthStep === k3) growthStep = ''; renderGrowth(); if (!was3) toast('已標記完成：' + (STAGES7.find(function (x) { return x[0] === k3; }) || ['', ''])[1] + '。上面換成下一個建議的步驟。', true); return; }
     var rsm = g('[data-gresume]'); if (rsm) { var it = G().recent.find(function (x) { return x.id === rsm.getAttribute('data-gresume'); }); if (it) aiOpen(it.key, Object.assign({}, it.ctx, { resumeId: it.id, step: +rsm.getAttribute('data-step') })); return; }
@@ -8192,7 +8305,7 @@
     var k = e.target.getAttribute('data-gprof'); if (!k) return;
     var v = e.target.value.trim(); if (v.length > PROFILE_MAX) { alert('這一欄最多 ' + PROFILE_MAX + ' 字，請先刪掉一些（目前 ' + v.length + ' 字）'); return; }
     var er = commit(function () { G().profile[k] = v; });
-    if (er) alert(er); else { toast('已儲存背景檔', true); setTimeout(renderGrowth, 0); } // 等失焦事件結束再更新畫面
+    if (er) alert(er); else { toast('已儲存背景資料', true); setTimeout(renderGrowth, 0); } // 等失焦事件結束再更新畫面
   });
   $('page-notes').addEventListener('click', function (e) {
     var b = e.target.closest('[data-ideafmt]'); if (!b) return;
@@ -8241,6 +8354,15 @@
   function hideWelcome() { $('welcomePage').classList.remove('on'); document.body.classList.remove('wel-on'); welMode = ''; }
   $('suWStart').addEventListener('click', function () { hideWelcome(); openSetup({ fresh: true }); $('suTitle').textContent = '👋 先設定你的工作室'; setTimeout(function () { $('suSvcName').focus(); }, 30); });
   $('suWSkip').addEventListener('click', function () { hideWelcome(); $('suSkip').click(); });
+  // v3.6.7：第一次打開，直接從想做的事開始；不先要求設定
+  document.addEventListener('click', function (e) {
+    var w = e.target.closest && e.target.closest('[data-wgo]'); if (!w) return;
+    var k = w.getAttribute('data-wgo');
+    hideWelcome();
+    commit(function () { if (!S().onboarded && isBrandNew()) S().starter = true; S().onboarded = true; });
+    applyFont(); showPage('today'); window.scrollTo(0, 0); renderAll();
+    var q = document.querySelector('#quickSheet [data-quick="' + k + '"]'); if (q) q.click();
+  });
   ['wpBack', 'wpBack2'].forEach(function (id) { $(id).addEventListener('click', function () { hideWelcome(); showPage('today'); window.scrollTo(0, 0); }); });
   $('wpRevSetup').addEventListener('click', function () { hideWelcome(); openSetup(); });
   $('wpRevDemo').addEventListener('click', function () { hideWelcome(); showPage('today'); askLoadDemo(); });
@@ -8268,19 +8390,19 @@
     $('suSumPromo').textContent = prs.length ? '目前 ' + prs.length + ' 個' : '還沒有設定';
     $('suSumDisp').textContent = '目前：' + FONT_LABEL[suFsPick];
     var H0 = extra.settings.hours, hSet = !!(H0.set && H0.dayMode);
-    $('suSumHours').textContent = hSet ? '目前：' + HDAY_TXT[H0.dayMode] + (H0.timeMode ? '・' + HTIME_TXT[H0.timeMode] : '') : '還沒有設定（建議先用每天 10:00–20:00）';
+    $('suSumHours').textContent = hSet ? '目前：' + HDAY_TXT[H0.dayMode] + (H0.timeMode ? '・' + HTIME_TXT[H0.timeMode] : '') : '還沒有設定（第一次查空檔時再設也可以）';
     $('suHoursNow').innerHTML = hSet ? '<div class="info-box" style="margin-top:0">已經設定好了。要改公休日或單日時間，到 <button type="button" class="linkbtn" data-sugo="hours" style="padding:0">設定與備份 → 營業日期與時間</button>。</div>' : '';
-    show('suHoursEdit', !hSet); $('suHOpen').value = '10:00'; $('suHClose').value = '20:00';
+    show('suHoursEdit', !hSet); $('suHOpen').value = ''; $('suHClose').value = '';
     $('suSvcNow').innerHTML = svcs.length ? '<div class="info-box" style="margin-top:0">已經有：' + esc(svcs.map(function (x) { return x.name + ' ' + money(x.price || 0); }).join('、')) + '<div class="meta">要改價格或停用某一項，到 <button type="button" class="linkbtn" data-sugo="services" style="padding:0">設定與備份 → 服務項目</button> 調整那一項就好。下面只用來新增。</div></div>' : '';
     $('suPromoNow').innerHTML = prs.length ? '<div class="info-box" style="margin-top:0">已經有：' + esc(prs.map(function (x) { return x.name; }).join('、')) + '<div class="meta">要修改某一個，到 <button type="button" class="linkbtn" data-sugo="promos" style="padding:0">設定與備份 → 優惠方案</button>。下面選的會「新增」，不會改掉原本的。</div></div>' : '';
     // v2.5：第一次只展開服務項目；沒有點開的區塊，儲存時不會改動
     suOpened = {};
     // v3.6.5：第一次打開服務和營業時間；之後打開時，自動展開第一個還沒設定的地方
-    var firstOpen = !again ? ['suSecSvc'].concat(hSet ? [] : ['suSecHours']) : (!svcs.length ? ['suSecSvc'] : (!hSet ? ['suSecHours'] : []));
+    var firstOpen = !again || !svcs.length ? ['suSecSvc'] : [];
     document.querySelectorAll('#setupModal details.studio-sec').forEach(function (d) { d.open = firstOpen.indexOf(d.id) >= 0; if (d.open) suOpened[d.id] = true; });
     $('suSvcBulk').open = false;
-    $('suTitle').textContent = again ? '🏠 我的工作室設定' : '👋 先設定你的工作室';
-    $('suIntro').textContent = again ? '點開想調整的部分就好，沒點開、沒動到的地方不會改變。' : '先設定一項服務就好，其他設定等需要的時候再補。之後預約、結帳就能直接點選；沒點開的設定會維持預設，隨時可以從上方「🏠 我的工作室」修改。';
+    $('suTitle').textContent = again ? '🏠 一次設定工作室' : '👋 先設定你的工作室';
+    $('suIntro').textContent = again ? '點開想調整的部分就好，沒點開、沒動到的地方不會改變。' : '已經準備好價目表的話，在這裡一次加好；其他都有預設，想改再點開。';
     show('suForm', true);
     $('suSave').textContent = again ? '儲存設定' : '完成，開始使用'; $('suSkip').textContent = again ? '關閉' : '先跳過';
     $('suPay').innerHTML = S().payMethods.filter(function (p) { return !p.archived; }).map(function (p) { return '<button data-payid="' + esc(p.id) + '" class="' + (p.active !== false ? 'on' : '') + '">' + PAY_ICON(p.name) + ' ' + esc(payName(p)) + '</button>'; }).join('');
@@ -8308,11 +8430,13 @@
   $('suFs').addEventListener('click', function (e) { var b = e.target.closest('[data-fs]'); if (!b) return; suFsPick = +b.getAttribute('data-fs'); applyFont(suFsPick); document.querySelectorAll('#suFs [data-fs]').forEach(function (x) { x.classList.toggle('on', x === b); }); });
   $('setupModal').addEventListener('click', function (e) { var g = e.target.closest('[data-sugo]'); if (!g) return; applyFont(); $('setupModal').classList.remove('on'); showPage('settings'); var k = g.getAttribute('data-sugo'); var el = k === 'promos' ? $('promosCard') : (k === 'hours' ? $('hoursCard') : $('setServices')); if (el) { if (el.tagName === 'DETAILS') el.open = true; el.scrollIntoView({ block: 'start' }); } });
   $('suSkip').addEventListener('click', function () {
+    var typed = ($('suSvcName').value || '').trim() || ($('suSvcPrice').value || '').trim() || ($('suSvc').value || '').trim();
+    if (typed && confirm('剛剛填的服務還沒存。\n\n按「確定」先存起來；按「取消」就不存，直接離開。')) { $('suSave').click(); return; }
     var first = !S().onboarded;
     commit(function () { if (first && isBrandNew()) S().starter = true; S().onboarded = true; });
     applyFont();
     $('setupModal').classList.remove('on');
-    if (first) toast('已跳過，隨時可以按上方「🏠 我的工作室」再設定', false);
+    if (first) toast('已跳過，隨時可以按「設定與備份 → 一次設定工作室」再設定', false);
   });
   $('suSave').addEventListener('click', function () {
     var firstRun = !S().onboarded && isBrandNew();
@@ -8338,7 +8462,7 @@
     var opB = !!suOpened.suSecBill, opP = !!suOpened.suSecPay, opPr = !!suOpened.suSecPromo, opD = !!suOpened.suSecDisp;
     // v3.6.5：還沒設定營業時間時，用畫面上的時間（預設每天 10:00–20:00）；兩格都清空就是先不設定
     var Hn = extra.settings.hours, hOpen = $('suHOpen').value, hClose = $('suHClose').value, setH = null;
-    if (!(Hn.set && Hn.dayMode) && (firstRun || suOpened.suSecHours) && (hOpen || hClose)) {
+    if (!(Hn.set && Hn.dayMode) && (hOpen || hClose)) {
       if (!hOpen || !hClose || hm(hClose) <= hm(hOpen)) return fail('營業時間請填開始和結束，而且結束要比開始晚（或兩格都清空，先不設定）');
       setH = [hOpen, hClose];
     }
@@ -8388,7 +8512,7 @@
     toast('設定完成 ✓\n' + (done.length ? done.map(function (x) { return '✓ ' + x; }).join('\n') : '沒有改動任何設定'), true);
   });
   $('openSetup').addEventListener('click', function () { openSetup(); });
-  $('hdrStudio').addEventListener('click', function () { openSetup(); });
+  $('hdrStudio').addEventListener('click', function () { openHelp(); });
   $('hdrUndo').addEventListener('click', doUndo);
 
   // ===== 示範資料 =====
@@ -8443,7 +8567,7 @@
   }
   function demoScopeText() {
     var c = demoScope();
-    return (S().demoSnap ? '體驗期間改過的設定、AI 經營背景檔和 AI 成果，會還原成體驗前的樣子。\n\n' : '') + '會刪除標示「示範」的資料：\n・客人 ' + c.cust + ' 位、服務與包堂方案 ' + c.svc + ' 個、包堂 ' + c.pkg + ' 份\n・預約 ' + c.appt + ' 筆、收支 ' + c.rec + ' 筆、素材 ' + c.note + ' 則\n（體驗期間新增的紀錄都算練習資料，也會一起刪除。）\n\n不會刪除：你自己建立的客人、服務、預約、收支和素材。' +
+    return (S().demoSnap ? '體驗期間改過的設定、讓 AI 認識我和 AI 成果，會還原成體驗前的樣子。\n\n' : '') + '會刪除標示「示範」的資料：\n・客人 ' + c.cust + ' 位、服務與包堂方案 ' + c.svc + ' 個、包堂 ' + c.pkg + ' 份\n・預約 ' + c.appt + ' 筆、收支 ' + c.rec + ' 筆、素材 ' + c.note + ' 則\n（體驗期間新增的紀錄都算練習資料，也會一起刪除。）\n\n不會刪除：你自己建立的客人、服務、預約、收支和素材。' +
       (c.keepLinked ? '\n另有 ' + c.keepLinked + ' 筆沒有示範標示、但連到示範客人或包堂的紀錄，無法確定是不是你的正式資料，會保留下來，只解除和示範資料的連結。' : '');
   }
   function clearDemo(skipAsk) {
@@ -8466,7 +8590,7 @@
       ops.appointments.forEach(function (a) { if (demoCust[a.customerId]) a.customerId = ''; });
       ops.notes.forEach(function (n) { if (demoCust[n.customerId]) n.customerId = ''; });
       extra.packages.forEach(function (p) { if (demoCust[p.customerId]) p.customerId = ''; });
-      // 體驗期間改過的設定、AI 背景檔、AI 成果，還原成體驗前的樣子（文字大小與新手引導狀態保留）
+      // 體驗期間改過的設定、AI 背景資料、AI 成果，還原成體驗前的樣子（文字大小與新手引導狀態保留）
       var snap = S().demoSnap;
       if (snap && typeof snap === 'object') {
         var cur = extra.settings, keep = { display: cur.display, onboarded: cur.onboarded, starter: cur.starter, starterHidden: cur.starterHidden };
@@ -8571,7 +8695,7 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
     markBackup();
-    var t = '已產生備份檔，請到下載資料夾找到它，再存到你自己的雲端硬碟、iCloud 或信箱。';
+    var bc = realCounts(), t = '✅ 備份好了：客人 ' + bc.cust + ' 位、預約 ' + bc.appt + ' 筆、收支 ' + bc.money + ' 筆，都在這個檔案裡。下一步：到「下載」找到它，存到你的雲端硬碟、iCloud 或信箱。';
     bakMsg(t, true); return t;
   }
   function canShareFile() {
@@ -8710,14 +8834,14 @@
     var nid = kind === 'note' ? (ops.notes.filter(function (n) { return !n.demo; }).slice(-1)[0] || {}).id : '';
     var TT = {
       appt: ['第一筆預約已記好', '到了服務當天，按「完成服務・結帳」，不用再記一次帳。'],
-      money: ['第一筆收支已記好', '已存進「我的收支」，這個月的數字會自動加總。'],
-      note: ['已記下一則內容素材', '可以繼續整理成發文方向：取得 AI 指令，貼到你平常用的 AI。'],
+      money: ['第一筆收支記好了', '這個月的收入和支出會自動加總；記幾筆之後，「統計與獲利」會告訴你錢花在哪、賺在哪。'],
+      note: ['客人的問題記好了', '它已經是一則發文素材；想發文時，一鍵就能做成內容。'],
       cust: ['第一位客人已記好', '之後可以直接幫她新增預約。']
     };
     var T = {
       appt: '✅ 第一筆預約記好了。它存在「今天的工作」的預約，以及「我的客人」裡這位客人的資料。到了那天按「完成服務・結帳」，收款會直接記進「我的收支」，不用再記一次帳。',
       money: '✅ 第一筆收支記好了。它存在「我的收支」，這個月的收款和支出會自動加總。累積幾筆之後，「統計與獲利」和「經營助手」會開始整理你的經營數字。',
-      note: '✅ 第一則客人的問題記好了。它存在「經營助手 → 客人需求與素材」。下一步：選一種形式，取得個人化 AI 指令 → 貼到你平常用的 AI 產生內容 → 需要的話再帶回來保存。',
+      note: '✅ 第一則客人的問題記好了。它存在「經營助手 → 客人問題與素材」。下一步：選一種形式，取得個人化 AI 指令 → 貼到你平常用的 AI 產生內容 → 需要的話再帶回來保存。',
       cust: '✅ 第一位客人記好了。她存在「我的客人」，之後可以直接從她的資料新增預約或記下她問過的問題。'
     };
     var btn = kind === 'note' && nid && featOn('notes') ? '<button type="button" class="btn-sm main" data-ideafmt="reels" data-nid="' + esc(nid) + '">🤖 做成 Reels 口播指令</button><button type="button" class="btn-sm" data-page="notes">看其他形式</button>' :
@@ -8727,7 +8851,11 @@
       '<details class="adv"><summary>資料存在哪裡？</summary><div class="meta" style="font-size:inherit">' + esc(T[kind].replace(/^✅ /, '')) + '</div></details>';
     // 放在剛剛按「儲存」的地方附近，不用捲回頁面最上面才看得到
     var anchor = kind === 'note' ? $('nMsg') : (kind === 'money' ? $('saveBtn').closest('.btns') || $('saveBtn') : $('todayStarter'));
-    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(fw, anchor.nextSibling);
+    var lastR = kind === 'money' ? records.filter(function (x) { return !x.demo; }).slice(-1)[0] : null;
+    if (lastR && lastR.visitId) { fw.innerHTML = fw.innerHTML.replace(esc(TT.money[0]), '結帳完成，收入自動記好了').replace(esc(TT.money[1]), '這筆已經進「我的收支」，客人的來店紀錄也更新了，不用再記一次帳。'); }
+    var pgOn = document.querySelector('.page.on');
+    if (kind === 'money' && pgOn && ($('moneyModal').classList.contains('on') || pgOn.id !== 'page-daily')) pgOn.insertBefore(fw, pgOn.firstChild);
+    else if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(fw, anchor.nextSibling);
     fw.style.display = '';
     setTimeout(function () { try { fw.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (er) { fw.scrollIntoView(); } }, 60);
   }
@@ -8765,7 +8893,7 @@
       } else if (kind === 'svc') {
         batchAdd('services', '');
       } else if (kind === 'post') {
-        // v3.6.2：直接打開原本「獲客系統 → 我想發文」的快速選題，不另做一套
+        // v3.6.2：直接打開原本「發文與回覆 → 我想發文」的快速選題，不另做一套
         openPostKiosk();
       } else if (kind === 'note') {
         resetNoteForm(); pendingNoteCust = forC; renderNotes(); showPage('notes'); window.scrollTo(0, 0); $('nText').focus();
@@ -8982,7 +9110,7 @@
     if (!notesOn && currentPage === 'notes') showPage('assistant');
     show('lampCard', featOn('lamp'));
   }
-  var FEAT_KEYS = { featPromo: ['promo', '優惠管理'], featFollow: ['follow', '回訪提醒'], featNotes: ['notes', '顧客需求與素材'], featGrowth: ['growth', '獲客系統與 AI 指令'], featLamp: ['lamp', '創業靈感牌'] };
+  var FEAT_KEYS = { featPromo: ['promo', '優惠管理'], featFollow: ['follow', '回訪提醒'], featNotes: ['notes', '客人問題與素材'], featGrowth: ['growth', '發文與回覆與 AI 指令'], featLamp: ['lamp', '創業靈感牌'] };
   Object.keys(FEAT_KEYS).forEach(function (id) {
     $(id).addEventListener('change', function () {
       var on = this.checked, key = FEAT_KEYS[id][0];
@@ -9485,7 +9613,8 @@
       if (pk) { var pp = pk.getAttribute('data-slotpick').split('|'), ids = tc.svcIds.slice(); closeTool(); openVisit('new', null, '', { date: pp[0], time: pp[1], svcIds: ids }); return; }
       if (g('[data-slotcopy]')) { var ctxS = { cid: '', keys: ['slots', 'closed'], slotsText: tc.slotsText, svcIds: tc.svcIds.slice() }; closeTool(); openMsg(ctxS); return; }
       var smo = g('[data-slotmore]'); if (smo) { var sd = smo.getAttribute('data-slotmore'); tc.expanded = tc.expanded || {}; tc.expanded[sd] = !tc.expanded[sd]; renderSlots(); return; }
-      if (g('[data-slotdef]')) { setHours(function (H) { H.dayMode = 'daily'; H.timeMode = 'same'; H.same = ['10:00', '20:00']; }, '營業時間：每天 10:00–20:00（可以到「設定與備份 → 營業日期與時間」修改）'); renderSlots(); return; }
+      if (g('[data-slotdef]')) { tc.tmpHours = true; renderSlots(); return; }
+      if (g('[data-slotkeep]')) { tc.tmpHours = false; setHours(function (H) { H.dayMode = 'daily'; H.timeMode = 'same'; H.same = ['10:00', '20:00']; }, '營業時間：每天 10:00–20:00（可以到「設定與備份 → 營業日期與時間」修改）'); renderSlots(); return; }
       var sg = g('[data-slotgo]'); if (sg) { var gd = sg.getAttribute('data-slotgo'); closeTool(); openHoursFor(isDate(gd) ? gd : ''); return; }
     }
   });
