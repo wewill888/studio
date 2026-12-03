@@ -891,6 +891,30 @@
   #modal { z-index: 22; }
   #uiDlg { z-index: 40; align-items: center; } /* v2.6：設定視窗可以疊在預約、工具畫面上，補完設定再回原畫面 */
   .modal.on { display: flex; }
+  /* v3.6.6：點餐機式「下一步」與發文入口 */
+  .post-hero { border: 1.5px solid var(--g, #5a6b3a); border-radius: 16px; padding: 16px; margin: 0 0 14px; background: #fbfaf5; }
+  .post-hero .ph-t { font-weight: 700; font-size: calc(18rem / 16 * var(--fs)); }
+  .post-hero .ph-s { color: #6b6658; margin: 4px 0 10px; }
+  .post-hero .ph-row { display: flex; gap: 8px; }
+  .post-hero .ph-row input { flex: 1; min-width: 0; margin: 0; }
+  .post-hero .ph-go { white-space: nowrap; padding: 0 18px; }
+  .post-hero .chips { margin-top: 8px; }
+  .next-box { border-radius: 14px; background: #f1f5ea; padding: 14px; margin: 10px 0; text-align: center; }
+  .next-box .nb-t { font-weight: 700; font-size: calc(18rem / 16 * var(--fs)); }
+  .next-box .nb-s { margin: 4px 0 10px; }
+  .next-box .nb-go { display: flex; align-items: center; justify-content: center; text-decoration: none; text-align: center; width: 100%; box-sizing: border-box; }
+  .next-box .tb { justify-content: center; }
+  .next-box ol { text-align: left; margin: 6px auto 10px; padding-left: 1.4em; max-width: 22em; }
+  .kiosk { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; }
+  .kiosk button { min-height: 84px; border-radius: 14px; border: 1.5px solid #d9d3c3; background: #fbfaf5; font-size: calc(17rem / 16 * var(--fs)); font-weight: 600; padding: 10px; }
+  .kiosk button .k-ic { display: block; font-size: 1.6em; line-height: 1.2; }
+  .kiosk button small { display: block; font-weight: 400; color: #6b6658; font-size: .8em; }
+  .kiosk button.on { border-color: #33402a; background: #33402a; color: #fff; }
+  .kiosk button.on small { color: #e8e4d8; }
+  .step-h { font-weight: 700; margin: 14px 0 6px; font-size: calc(17rem / 16 * var(--fs)); }
+  #moneyBox #formHint, #moneyBox #formTitle { display: none; }
+  #moneyBox #formCard { box-shadow: none; border: 0; padding: 0; margin: 0; max-width: none; }
+  details.ai-pvd > summary, details.ai-sec-d > summary { cursor: pointer; color: #5a5446; margin: 6px 0; }
   .modal .box { background: #fff; width: 100%; max-width: 560px; border-radius: 18px 18px 0 0; padding: 18px 16px 26px; max-height: 92vh; overflow-y: auto; }
   .modal h2 { font-size: calc(19rem / 16 * var(--fs)); margin: 0 0 6px; }
   @media (min-width: 600px) { .modal { align-items: center; } .modal .box { border-radius: 18px; } }
@@ -1150,6 +1174,7 @@
   <!-- ==================== 今天的工作 ==================== -->
   <div class="page" id="page-today">
    <div id="todayStarter"></div>
+   <div class="post-hero-slot" data-compact="1"></div>
    <div class="cols2"><div class="col">
     <section class="card">
       <div class="today-head"><h2 style="margin:0" id="todayTitle">今天</h2><span class="muted" id="todayMonth"></span></div>
@@ -1387,7 +1412,7 @@
   </defs></svg>
   <div class="page" id="page-assistant">
     <div class="subtabs"><button class="on" data-page="assistant">哪裡可改善</button><button data-page="growth">獲客系統</button><button data-page="notes">客人與素材</button></div>
-    <p class="note asst-intro">看經營狀況、找發文題目、整理客人問過的問題，都在這裡。只想發一篇文？按右下角「＋ 新增 → 我想發文」。</p>
+    <div class="post-hero-slot"></div>
     <section class="card">
       <h2>我的工作室哪裡可以改善？</h2>
       <p class="note" style="margin-top:0">依照你實際記下的資料整理。這是固定規則的整理，<b>不是 AI 分析</b>；只寫資料裡看得到的事。</p>
@@ -1424,7 +1449,8 @@
   <div class="page" id="page-growth">
     <div class="subtabs"><button data-page="assistant">哪裡可改善</button><button class="on" data-page="growth">獲客系統</button><button data-page="notes">客人與素材</button></div>
     <section class="card full">
-      <h2>你現在想做什麼？</h2>
+      <div class="post-hero-slot"></div>
+      <h2>還可以做什麼？</h2>
       <div id="gRec"></div>
       <div class="g-tasks" id="gTasks"></div>
       <div class="g-sublinks" id="gSubLinks"></div>
@@ -1608,6 +1634,20 @@
       <button data-quick="post">✍️ 我想發文<small>給我一個題目，取得 AI 指令</small></button>
     </div>
     <div class="btns"><button class="btn-cancel" id="quickClose" style="flex:1">關閉</button></div>
+  </div>
+</div>
+
+<div class="modal" id="moneyModal">
+  <div class="box" id="moneyBox">
+    <h2>記一筆收支</h2>
+    <div id="moneyPick"><div class="step-h">這筆是？</div><div class="kiosk">
+      <button type="button" data-mpick="single"><span class="k-ic">💵</span>收到錢<small>做完服務收的</small></button>
+      <button type="button" data-mpick="expense"><span class="k-ic">🧾</span>花了錢<small>耗材、房租…</small></button>
+      <button type="button" data-mpick="pkg_pay"><span class="k-ic">🎟️</span>客人買包堂<small>一次買好幾堂</small></button>
+      <button type="button" data-mpick="other"><span class="k-ic">➕</span>其他收入<small>商品、其他</small></button>
+    </div></div>
+    <div id="moneySlot"></div>
+    <div class="btns"><button type="button" class="btn-cancel" id="moneyClose" style="flex:1">關閉</button></div>
   </div>
 </div>
 
@@ -2572,11 +2612,14 @@
     document.querySelectorAll('#msgKeys [data-msgk]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-msgk') === tc.key); });
     var r = fillMsg(msgTpl(tc.key), msgVars(tc.ctx));
     $('msgText').value = r.text;
-    $('msgMiss').innerHTML = r.miss.length ? '<div class="warn" style="display:block;margin:8px 0">還缺：' + esc(r.miss.join('、')) + '。訊息裡標成【請補】，請自己填上再傳' + (r.miss.some(function (k) { return ['地址', '工作室', '注意事項', '照護說明'].indexOf(k) >= 0; }) ? '（工作室資訊可以到「設定與備份 → 常用訊息與工作室資訊」先存好，下次自動帶入）' : '') + '。</div>' : '';
+    $('msgMiss').innerHTML = r.miss.length ? '<div class="ask-box" style="margin:8px 0">✏️ 訊息裡的【請補】，傳之前自己改掉就好。' + (r.miss.some(function (k) { return ['地址', '工作室', '注意事項', '照護說明'].indexOf(k) >= 0; }) ? '<div class="meta">地址這類資料在「我的工作室」存一次，之後會自動填好。</div>' : '') + '</div>' : '';
     $('msgAfter').innerHTML = '';
   }
   function msgAfterCopy(ok) {
-    var tc = toolCtx, h = ok ? '<div class="info-box">✅ 已複製。<b>還沒有傳送</b>，請貼到 LINE 或其他通訊軟體傳給客人。' : '<div class="warn" style="display:block">這個瀏覽器不允許自動複製，請長按上面的文字自己複製。';
+    var tc = toolCtx, cN = getCust(tc.ctx.cid || (tc.ctx.apptId && getAppt(tc.ctx.apptId) ? getAppt(tc.ctx.apptId).customerId : ''));
+    var h = ok ? '<div class="next-box"><div class="nb-t">✅ 訊息已複製（還沒傳出去）</div><div class="nb-s">下一步：</div><ol><li>打開 LINE</li><li>找到' + (cN ? '「' + esc(cN.name) + '」' : '這位客人') + '的聊天</li><li>在輸入框長按 →「貼上」→ 送出</li></ol>' +
+      '<a class="btn-save dark nb-go" href="https://line.me/R/nv/chat" target="_blank" rel="noopener">👉 打開 LINE</a><div class="meta" style="margin-top:6px">用電腦的話，直接切到 LINE 視窗貼上就好。</div>' +
+      '<div class="tb" style="margin-top:8px"><button type="button" class="btn-sm" id="msgAgain">再傳一則</button><button type="button" class="btn-sm" id="msgFinish">完成</button></div>' : '<div class="warn" style="display:block">這個瀏覽器不允許自動複製，請長按上面的文字自己複製。';
     if (tc.ctx.remindIds) h += '<div class="tb" style="margin-top:6px"><button type="button" class="btn-sm main" data-msgdone="remind">我已經傳了，標記「已提醒」</button></div>';
     if (tc.ctx.followKey) h += '<div class="tb" style="margin-top:6px"><button type="button" class="btn-sm main" data-msgdone="follow">我已經傳了，標記「已聯絡，等客人回覆」</button></div>';
     $('msgAfter').innerHTML = h + '</div>';
@@ -7236,12 +7279,114 @@
   function panelReply() {
     var mt = extra.settings.msgTpl || {};
     var qs = ops.notes.filter(function (n) { return (n.type === 'question' || n.type === 'concern') && !n.fromAI; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 3);
-    return '<section class="card full"><h2>我想回覆客人</h2>' +
-      (qs.length ? '<h3>客人問過的問題，做成一段可以直接回的話</h3><ul class="sh-list">' + qs.map(function (n) { var rc = ideaRec(n), had = reuseFor(n, 'reply').same; return '<li><div class="sh-tt">「' + esc(n.text) + '」</div>' + (had.length ? '<div class="reuse-i"><div class="meta">已經做過・' + md(had[0].date) + '</div><div class="sh-tx">' + esc(had[0].text) + '</div><div class="tb"><button type="button" class="btn-sm main" data-shcopy="' + esc(had[0].id) + '">📋 直接用</button></div></div>' : '') + '<div class="tb">' + icopyBtn(n, 'reply', rc[0], '📋 做成客服回覆（複製指令）', true) + icopyBtn(n, 'faq', rc[0], '做成 FAQ', false) + '</div></li>'; }).join('') + '</ul>'
-        : '<div class="info-box">還沒有記下客人的問題。客人問了什麼，到「客人與素材」記一句，這裡就會出現可以做成回覆的問題。</div>') +
-      '<h3>常用訊息</h3><p class="meta" style="margin-top:0">🧰 先替未來的自己準備好工具：改一次，之後每次都能直接用。</p><div class="chips" role="tablist" aria-label="常用訊息">' + MSG_LIST.map(function (m) { return '<button type="button" role="tab" data-greply="' + m[0] + '" class="' + (replyTpl === m[0] ? 'on' : '') + '" aria-selected="' + (replyTpl === m[0]) + '">' + esc(m[1]) + (mt[m[0]] ? ' ✓' : '') + '</button>'; }).join('') + '</div>' +
-      (replyTpl ? '<div class="sh-list"><li style="list-style:none"><div class="sh-tt">' + esc(MSG_NAME[replyTpl]) + (mt[replyTpl] ? '<span class="tag">你調整過</span>' : '') + '</div><div class="sh-tx" style="-webkit-line-clamp:unset">' + esc(msgTpl(replyTpl)) + '</div><div class="meta">{客人}、{日期} 這類欄位，從客人或預約那邊傳訊息時會自動填好。</div><div class="tb"><button type="button" class="btn-sm main" data-shcopy="tpl:' + replyTpl + '">📋 複製</button><button type="button" class="btn-sm" data-shtpl="' + replyTpl + '">修改成我的版本</button></div></li></div>' : '<p class="meta">點一則看內容；改過的會打 ✓ 並放上書房，之後傳訊息自動用你的版本。</p>') + '</section>';
+    return '<section class="card full"><h2>我想回覆客人</h2>' + replyKioskHtml() +
+      (qs.length ? '<h3>🙋 客人問過的問題，做成一段可以直接回的話</h3><ul class="sh-list">' + qs.map(function (n) { var rc = ideaRec(n), had = reuseFor(n, 'reply').same; return '<li><div class="sh-tt">「' + esc(n.text) + '」</div>' + (had.length ? '<div class="reuse-i"><div class="meta">已經做過・' + md(had[0].date) + '</div><div class="sh-tx">' + esc(had[0].text) + '</div><div class="tb"><button type="button" class="btn-sm main" data-shcopy="' + esc(had[0].id) + '">📋 直接用</button></div></div>' : '') + '<div class="tb">' + icopyBtn(n, 'reply', rc[0], '📋 做成客服回覆（複製指令）', true) + icopyBtn(n, 'faq', rc[0], '做成 FAQ', false) + '</div></li>'; }).join('') + '</ul>'
+        : '<p class="meta" style="margin-top:18px">客人問過的問題記在「客人與素材」，這裡就能做成一段回覆。</p>') +
+      '</section>';
   }
+  // v3.6.6：常用訊息改成點餐機流程——① 傳給誰 ② 傳什麼 → 自動填好的預覽 → 複製 → 告訴你下一步（不再顯示大括號）
+  var replyCid = '', replyMore = false, REPLY_TOP = [['confirm', '📅', '預約確認'], ['slots', '🕒', '可以約的時間'], ['remind', '⏰', '前一天提醒'], ['care', '🌿', '做完的照護']];
+  function replyKioskHtml() {
+    var cs = ops.customers.slice().sort(function (a, b) { return (b.updated || b.created || 0) - (a.updated || a.created || 0); });
+    if (replyCid && !getCust(replyCid)) replyCid = '';
+    var rest = MSG_LIST.filter(function (m) { return !REPLY_TOP.some(function (t) { return t[0] === m[0]; }); });
+    return '<div class="step-h">① 傳給誰？</div><select id="replyCust" aria-label="傳給誰">' + '<option value="">先不選（名字自己補）</option>' + cs.map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === replyCid ? ' selected' : '') + '>' + esc(c.name) + (c.demo ? '（示範）' : '') + '</option>'; }).join('') + '</select>' +
+      '<div class="step-h">② 要傳什麼？</div><div class="kiosk">' + REPLY_TOP.map(function (t) { return '<button type="button" data-rk="' + t[0] + '"><span class="k-ic">' + t[1] + '</span>' + esc(t[2]) + '</button>'; }).join('') + '</div>' +
+      (replyMore ? '<div class="chips">' + rest.map(function (m) { return '<button type="button" data-rk="' + m[0] + '">' + esc(m[1]) + '</button>'; }).join('') + '</div>' : '<button type="button" class="linkbtn" id="replyMoreBtn">其他訊息（改期、取消、尾款…）</button>') +
+      '<p class="meta">按下去會先幫你把名字、日期填好，看過再複製。</p>';
+  }
+  function nextApptOf(cid) {
+    var t = todayStr();
+    return custAppts(cid).filter(function (a) { return a.status === 'booked' && a.date >= t; }).sort(function (a, b) { return (a.date + (a.time || '')) < (b.date + (b.time || '')) ? -1 : 1; })[0] || null;
+  }
+  function lastDoneOf(cid) {
+    return custAppts(cid).filter(function (a) { return a.status === 'done'; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; })[0] || null;
+  }
+  document.addEventListener('change', function (e) { if (e.target && e.target.id === 'replyCust') replyCid = e.target.value; });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest) return;
+    if (e.target.id === 'replyMoreBtn') { replyMore = true; renderGrowth(); return; }
+    var rk = e.target.closest('[data-rk]');
+    if (rk) {
+      var k = rk.getAttribute('data-rk'), cid = ($('replyCust') && $('replyCust').value) || '', ctx = { cid: cid, keys: [k] };
+      if (cid) { var a = (k === 'care' || k === 'balance') ? lastDoneOf(cid) : nextApptOf(cid); if (a) ctx.apptId = a.id; }
+      if (k === 'slots') { slotTool(); toast('先選服務、查到時間後，按「把這些時間做成訊息」', false); return; }
+      openMsg(ctx); return;
+    }
+    if (e.target.id === 'msgAgain') { var tc = toolCtx; if (tc && tc.type === 'msg') { closeTool(); showPage('growth'); growthTask = 'reply'; renderGrowth(); } return; }
+    if (e.target.id === 'msgFinish') { closeTool(); toast('好了，記得到 LINE 按送出', false); return; }
+  });
+  function aiNextHtml() {
+    return '<div class="next-box"><div class="nb-t">✅ 指令已複製</div><div class="nb-s">下一步：打開 AI → 在對話框貼上 → 送出</div>' +
+      '<a class="btn-save dark nb-go" href="https://chatgpt.com/" target="_blank" rel="noopener">👉 打開 ChatGPT 貼上</a>' +
+      '<div class="tb" style="margin-top:8px"><a class="btn-sm" href="https://claude.ai/" target="_blank" rel="noopener">用 Claude</a><a class="btn-sm" href="https://gemini.google.com/" target="_blank" rel="noopener">用 Gemini</a></div>' +
+      '<div class="meta" style="margin-top:6px">不用登入也可以用。AI 會先給你草稿，不滿意就叫它改。</div></div>';
+  }
+  // v3.6.6：發文入口——打開就看得到：寫下服務 → 找題目＋第一篇草稿
+  function postHeroHtml(compact) {
+    var svcs = S().services.filter(function (x) { return x.active !== false && !x.archived; });
+    var pre = svcs.length ? svcs[0].name : '';
+    if (compact) return '<section class="card post-hero" style="cursor:pointer"><div class="ph-t">✍️ 今天不知道發什麼？</div><div class="ph-s">寫下你的服務，AI 幫你想題目、寫好第一篇。</div><button type="button" class="btn-save dark" data-postkiosk="1" style="width:100%">開始找題目</button></section>';
+    return '<div class="post-hero" data-posthero="1"><div class="ph-t">✍️ 今天想發什麼文？</div><div class="ph-s">寫下你做的服務，AI 幫你想題目、寫好第一篇草稿。不用先填其他資料。</div>' +
+      '<div class="ph-row"><input type="text" class="ph-in" maxlength="40" value="' + esc(pre) + '" placeholder="例如：霧眉、美體按摩" aria-label="你做什麼服務"><button type="button" class="btn-save dark ph-go">找題目</button></div>' +
+      (svcs.length > 1 ? '<div class="chips">' + svcs.slice(0, 5).map(function (x) { return '<button type="button" data-phsvc="' + esc(x.id) + '">' + esc(x.name) + '</button>'; }).join('') + '</div>' : '') + '</div>';
+  }
+  function renderPostHero() {
+    var on = featOn('growth');
+    document.querySelectorAll('.post-hero-slot').forEach(function (el) { el.innerHTML = on ? postHeroHtml(el.getAttribute('data-compact') === '1') : ''; });
+  }
+  function postGo(text, svcId) {
+    var sv = svcId ? getService(svcId) : S().services.find(function (x) { return x.active !== false && !x.archived && x.name === text; });
+    if (!sv && !text) { toast('先寫下你做什麼服務，一句話就好', false); return false; }
+    if (sv) aiOpen('q:expand', { expSvc: sv.id, cond: condList(), quick: true, title: '從「' + sv.name + '」找題目' });
+    else aiOpen('q:expand', { expText: text, cond: condList(), quick: true, title: '從「' + text + '」找題目' });
+    $('aiCopy').click(); return true;
+  }
+  function openPostKiosk() {
+    toolCtx = { type: 'post' };
+    openTool('✍️ 我想發文', postHeroHtml(false) + '<button type="button" class="linkbtn" data-postmore="1">看更多發文方式</button>');
+    var inp = document.querySelector('#toolBody .ph-in'); if (inp) setTimeout(function () { inp.focus(); inp.select(); }, 50);
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest) return;
+    var b;
+    if ((b = e.target.closest('[data-postkiosk]'))) { openPostKiosk(); return; }
+    if ((b = e.target.closest('[data-postmore]'))) { closeTool(); growthTask = 'content'; showPage('growth'); renderGrowth(); setTimeout(function () { var gp = $('gPanel'); if (gp) gp.scrollIntoView({ block: 'start' }); }, 30); return; }
+    if ((b = e.target.closest('[data-phsvc]'))) { postGo('', b.getAttribute('data-phsvc')); return; }
+    if ((b = e.target.closest('.post-hero .ph-go'))) { var box = b.closest('.post-hero'); postGo((box.querySelector('.ph-in').value || '').trim(), ''); return; }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.classList && e.target.classList.contains('ph-in')) { e.preventDefault(); var box = e.target.closest('.post-hero'); box.querySelector('.ph-go').click(); } });
+  // v3.6.6：記一筆收支在原地的小視窗完成（同一份表單搬進視窗，記帳邏輯完全沒動）
+  var moneyHome = null;
+  function openMoney(forC) {
+    var fc = $('formCard');
+    if (!moneyHome) { moneyHome = document.createComment('formCard-home'); fc.parentNode.insertBefore(moneyHome, fc); }
+    resetForm(); formType = 'income'; formKind = 'single'; applyMode(); if (forC) fCustomer.value = forC;
+    $('moneySlot').appendChild(fc); fc.style.display = 'none'; $('moneyPick').style.display = '';
+    document.querySelectorAll('[data-mpick]').forEach(function (x) { x.classList.remove('on'); if (x.getAttribute('data-mpick') === 'pkg_pay') x.style.display = billing().pkg ? '' : 'none'; });
+    $('moneyModal').classList.add('on'); $('moneyBox').scrollTop = 0;
+  }
+  function closeMoney() {
+    var fc = $('formCard');
+    if (moneyHome && moneyHome.parentNode && fc.parentNode === $('moneySlot')) { moneyHome.parentNode.insertBefore(fc, moneyHome.nextSibling); fc.style.display = ''; }
+    $('moneyModal').classList.remove('on');
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest) return;
+    var mp = e.target.closest('[data-mpick]');
+    if (mp) {
+      var k = mp.getAttribute('data-mpick'), fc = $('formCard'), keepC = fCustomer.value;
+      document.querySelectorAll('[data-mpick]').forEach(function (x) { x.classList.toggle('on', x === mp); });
+      resetForm(); formType = k === 'expense' ? 'expense' : 'income'; formKind = k === 'expense' ? 'single' : k; applyMode(); if (keepC) fCustomer.value = keepC;
+      fc.style.display = ''; $('moneyPick').style.display = 'none';
+      setTimeout(function () { (k === 'pkg_pay' ? $('fPkg') : fAmount).focus(); }, 30);
+      return;
+    }
+    if (e.target.id === 'moneyClose') { closeMoney(); resetForm(); return; }
+  });
+  var moneyN0 = 0;
+  $('saveBtn').addEventListener('click', function () { moneyN0 = records.length; }, true);
+  $('saveBtn').addEventListener('click', function () { setTimeout(function () { if ($('moneyModal').classList.contains('on') && records.length > moneyN0) closeMoney(); }, 0); });
   // v3.2：我想介紹服務——從已經設定的服務直接做成介紹（AI 指令會帶入服務名稱、價格與時間）
   function panelSvc() {
     var svcs = S().services.filter(function (x) { return x.active !== false && !x.archived; });
@@ -7767,21 +7912,21 @@
     var m = toolCtx.meta, dest = m.dest, opts = ['note'].concat(PROFILE_F.map(function (x) { return 'profile:' + x[0]; })).concat(['tpl:faq', 'tpl:intro', 'tpl:care']);
     var ideas = ops.notes.filter(function (n) { return IDEA_TYPES.indexOf(n.type) >= 0; }).slice(-30).reverse();
     openTool('🤖 ' + (ctx.angle && ANGLE[ctx.angle] ? m.what : (ctx.title || m.what)), '<div class="ai-sum"><div class="ai-goal"><b>這次要完成：</b>' + esc(m.what) + '</div>' +
-      aiPreview(m, ctx, key) + '</div>' +
+      '<details class="ai-pvd"><summary>ⓘ 看看會拿到什麼</summary>' + aiPreview(m, ctx, key) + '</details></div>' +
       (ctx.fromStudio ? '<button type="button" class="linkbtn" id="aiBackStudio">← 回四宮格換個方式</button>' : '') +
       '<div class="ai-step lite ai-main">' +
       '<button type="button" class="btn-save dark ai-copy" id="aiCopy">📋 複製個人化 AI 指令</button><div id="aiCopyMsg"></div>' +
       '<details class="ai-privacy"><summary>🔒 不會帶入客人的姓名、電話、LINE、生日</summary><div class="meta">素材裡的姓名與聯絡方式也會盡量自動遮蔽，但無法保證移除所有私人資訊。分享或貼出前，請打開「看／修改完整指令」確認一下。</div></details>' +
       '<ol class="ai-flow" aria-label="使用步驟"><li class="on"><i>1</i>複製</li><li><i>2</i>貼到 AI</li><li><i>3</i>想留再存回來<small>可略過</small></li></ol>' +
-      '<div class="ai-sec"><div class="ai-why"><b>為什麼這樣做：</b>' + esc(m.why) + '</div>' +
-      '<div class="ai-bring"><b>會帶入：</b><span id="aiDataSum" class="ai-chips"></span><button type="button" class="linkbtn" id="aiOptGo">調整</button></div></div>' +
+      '<details class="ai-sec-d"><summary>ⓘ 這份指令會帶入什麼</summary><div class="ai-sec"><div class="ai-why"><b>為什麼這樣做：</b>' + esc(m.why) + '</div>' +
+      '<div class="ai-bring"><b>會帶入：</b><span id="aiDataSum" class="ai-chips"></span><button type="button" class="linkbtn" id="aiOptGo">調整</button></div></div></details>' +
       '<details class="adv" id="aiOptDet"><summary>調整要帶入的資料</summary>' +
       '<label>你的 AI 知道你的事業嗎？</label><div class="chips" id="aiMode">' + [['memory', '知道（用平常的 AI）'], ['scratch', '不知道（附上背景）']].map(function (x) { return '<button type="button" data-aimode="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
       '<label>要帶入哪些資料？<span class="opt">（客人姓名、電話、LINE、生日一律不會帶入）</span></label><div class="chips" id="aiOpts">' + AI_OPTS.map(function (o) { return '<button type="button" data-aiopt="' + o[0] + '">' + esc(o[1]) + '</button>'; }).join('') + '</div>' +
       (ctx.fmt && ctx.fmt !== 'batch' ? '<label for="aiNote">要用哪一則素材？</label><select id="aiNote"><option value="">不使用素材，請 AI 依我的背景先提出題材</option>' + ideas.map(function (n) { return '<option value="' + esc(n.id) + '"' + (n.id === ctx.nid ? ' selected' : '') + '>' + esc((NOTE_LABEL[n.type] || '') + '：' + (n.text.length > 30 ? n.text.slice(0, 30) + '…' : n.text)) + '</option>'; }).join('') + '</select>' : '') +
       '</details>' +
       '<details class="adv" id="aiPrevDet"><summary>看／修改完整指令</summary><div id="aiDirty"></div><textarea id="aiText" style="min-height:calc(220px * var(--fs))"></textarea></details></div>' +
-      '<div class="ai-step lite"><div class="ai-h"><span class="num">2</span>貼到你平常使用的 AI</div><div class="meta" style="font-size:inherit">貼上後，AI 會先給你草稿；真的需要時才會問你一兩題。' + (key.indexOf('stage:') === 0 ? '七個步驟建議在同一個 AI 對話裡繼續。' : '') + '</div>' +
+      '<div class="ai-step lite ai-step2"><div class="ai-h"><span class="num">2</span>貼到你平常使用的 AI</div><div class="meta" style="font-size:inherit">貼上後，AI 會先給你草稿；真的需要時才會問你一兩題。' + (key.indexOf('stage:') === 0 ? '七個步驟建議在同一個 AI 對話裡繼續。' : '') + '</div>' +
       '<div class="tb" style="margin-top:6px"><a class="btn-sm" href="https://chatgpt.com/" target="_blank" rel="noopener">開啟 ChatGPT</a><a class="btn-sm" href="https://claude.ai/" target="_blank" rel="noopener">開啟 Claude</a><a class="btn-sm" href="https://gemini.google.com/" target="_blank" rel="noopener">開啟 Gemini</a></div>' +
       '<div class="meta">開啟或貼上都不代表 AI 已經完成，請以 AI 實際的回答為準。</div></div>' +
       '<details class="ai-step ai-save" id="aiSaveDet"' + (ctx.step === 3 ? ' open' : '') + '><summary class="ai-h"><span class="num">3</span>把值得保留的內容帶回來<span class="opt">（選用，不帶回也沒關係）</span></summary>' +
@@ -7976,13 +8121,13 @@
     var m = e.target.closest('[data-aimode]'); if (m) { tc.mode = m.getAttribute('data-aimode'); renderAi(); return; }
     var o = e.target.closest('[data-aiopt]'); if (o) { var k = o.getAttribute('data-aiopt'); tc.opts[k] = !tc.opts[k]; renderAi(); return; }
     if (e.target.id === 'aiRebuild') { renderAi(true); return; }
-    if (e.target.id === 'aiOptGo') { $('aiOptDet').open = true; $('aiOptDet').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    if (e.target.id === 'aiOptGo') { var sd = e.target.closest('details'); if (sd) sd.open = true; $('aiOptDet').open = true; $('aiOptDet').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     var hw = e.target.closest('[data-aihow]'); if (hw) { document.querySelectorAll('#aiDestHow [data-aihow]').forEach(function (b) { b.classList.toggle('on', b === hw); b.setAttribute('aria-pressed', b === hw); b.textContent = b.textContent.replace(/^✓ /, ''); }); aiCount(); return; }
     if (e.target.id === 'aiCopy') {
       copyText($('aiText').value, function (ok) {
-        if (ok) { var er = recordRecent(tc); renderGrowth(); document.querySelectorAll('.ai-flow li').forEach(function (li, i) { li.classList.toggle('done', i === 0); li.classList.toggle('on', i === 1); }); $('aiCopyMsg').innerHTML = '<div class="info-box">✅ 指令已複製，請貼到你平常使用的 AI。<div class="meta">接著貼到 AI 就好；回答想留下來再用第 3 步保存，不保存也沒關係。</div></div>'; if (er) $('aiCopyMsg').innerHTML += '<div class="disc">（這次沒有記到「最近用過的指令」：' + esc(er) + '）</div>'; }
+        if (ok) { var er = recordRecent(tc); renderGrowth(); document.querySelectorAll('.ai-flow li').forEach(function (li, i) { li.classList.toggle('done', i === 0); li.classList.toggle('on', i === 1); }); $('aiCopyMsg').innerHTML = aiNextHtml(); var s2 = document.querySelector('#toolBody .ai-step2'); if (s2) s2.style.display = 'none'; $('aiCopy').textContent = '📋 再複製一次'; $('aiCopy').className = 'btn-cancel ai-copy'; $('aiCopy').style.width = '100%'; if (er) $('aiCopyMsg').innerHTML += '<div class="disc">（這次沒有記到「最近用過的指令」：' + esc(er) + '）</div>'; }
         else { $('aiCopyMsg').innerHTML = '<div class="warn" style="display:block">這個瀏覽器不允許自動複製。請打開「看／修改完整指令」，長按或全選文字自己複製。</div>'; $('aiPrevDet').open = true; }
-        toast(ok ? '指令已複製，請貼到你平常使用的 AI' : '無法自動複製，請手動複製', false);
+        if (!ok) toast('無法自動複製，請手動複製', false);
       });
       return;
     }
@@ -8616,14 +8761,12 @@
       if (kind === 'customer') editCustomer(null, 'asking');
       else if (kind === 'appt') openVisit('new', null, forC, q.id === 'dayNewAppt' ? { date: daySel } : null);
       else if (kind === 'money') {
-        resetForm(); formType = 'income'; formKind = 'single'; applyMode(); if (forC) fCustomer.value = forC;
-        showPage('daily'); $('formCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); fAmount.focus();
+        openMoney(forC);
       } else if (kind === 'svc') {
         batchAdd('services', '');
       } else if (kind === 'post') {
         // v3.6.2：直接打開原本「獲客系統 → 我想發文」的快速選題，不另做一套
-        growthTask = 'content'; showPage('growth'); renderGrowth();
-        setTimeout(function () { var gp = $('gPanel'); if (gp) gp.scrollIntoView({ block: 'start' }); window.scrollBy(0, -10); }, 30);
+        openPostKiosk();
       } else if (kind === 'note') {
         resetNoteForm(); pendingNoteCust = forC; renderNotes(); showPage('notes'); window.scrollTo(0, 0); $('nText').focus();
       }
@@ -8826,6 +8969,7 @@
   document.querySelectorAll('.nextMonth').forEach(function (b) { b.addEventListener('click', function () { viewMonth++; if (viewMonth > 12) { viewMonth = 1; viewYear++; } renderAll(); }); });
   // 功能顯示：只影響入口，不刪資料
   function applyFeatures() {
+    renderPostHero();
     var notesOn = featOn('notes');
     var growthOn = featOn('growth');
     document.querySelectorAll('.subtabs [data-page="notes"]').forEach(function (b) { b.style.display = notesOn ? '' : 'none'; });
@@ -9322,7 +9466,7 @@
     if (tc.type === 'msg') {
       var kb = g('[data-msgk]'); if (kb) { tc.key = kb.getAttribute('data-msgk'); renderMsg(); return; }
       if (e.target.id === 'msgMoreBtn') { document.querySelectorAll('#msgKeys .more-k').forEach(function (b) { b.style.display = ''; }); show('msgMoreBtn', false); return; }
-      if (e.target.id === 'msgCopy') { copyText($('msgText').value, function (ok) { msgAfterCopy(ok); toast(ok ? '已複製訊息（還沒有傳送）' : '無法自動複製，請手動複製', false); }); return; }
+      if (e.target.id === 'msgCopy') { copyText($('msgText').value, function (ok) { msgAfterCopy(ok); if (!ok) toast('無法自動複製，請手動複製', false); var ma = $('msgAfter'); if (ma) ma.scrollIntoView({ block: 'nearest' }); }); return; }
       var dn = g('[data-msgdone]');
       if (dn) {
         var k = dn.getAttribute('data-msgdone'), cx = tc.ctx, er;
