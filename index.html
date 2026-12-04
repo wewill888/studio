@@ -1274,13 +1274,15 @@
       <div class="nt-card"><span class="nt-ic" aria-hidden="true">🏠</span><div><b>資料只住在這台裝置</b><p>不會上傳到網路，也沒有加密。作者看不到這些資料，也沒辦法幫你救回。</p></div></div>
       <div class="nt-card"><span class="nt-ic" aria-hidden="true">💾</span><div><b>每週備份一次</b><p>存到你自己的雲端硬碟、iCloud 或信箱。換手機時用「匯入還原」接回來。</p></div></div>
       <div class="nt-card"><span class="nt-ic" aria-hidden="true">🔒</span><div><b>保護好客人的資料</b><p>手機記得上鎖，不要在共用電腦上用。只記預約需要的資訊。</p></div></div>
-      <div class="nt-card"><span class="nt-ic" aria-hidden="true">🎟️</span><div><b>這份是你專屬的</b><p>一次買斷，限本人使用。不轉售，也不分享使用網址。</p><p class="nt-love">💛 用得喜歡？歡迎推薦朋友到官方頁面購買。</p></div></div>
+      <div class="nt-card"><span class="nt-ic" aria-hidden="true">🎟️</span><div><b>這份是你專屬的</b><p>一次買斷，限本人使用。不轉售、不複製去賣，也不分享使用網址。</p><p class="nt-love">💛 用得喜歡？歡迎推薦朋友到官方頁面購買。</p></div></div>
       <details class="nt-more">
         <summary>看完整說明</summary>
         <section class="nt-sec"><h3>授權</h3><ul>
           <li>一次買斷，僅限購買者本人使用。</li>
           <li>不得轉售，也不得把使用網址分享給他人。</li>
           <li>歡迎推薦朋友到官方頁面購買，朋友會拿到屬於自己的一份。</li>
+          <li>Judy Notes 的程式、設計、插圖與文字，著作權屬於 Judy Notes。</li>
+          <li>未經同意，不得複製、修改、重新包裝、販售或散布本產品的程式或檔案。</li>
         </ul></section>
         <section class="nt-sec"><h3>你的資料存在哪裡</h3><ul>
           <li>所有資料只存在「這台裝置的這個瀏覽器」裡，不會上傳到網路，也沒有加密。關掉頁面再打開，資料還在。</li>
@@ -1798,6 +1800,8 @@
       </div>
       <div class="msg" id="demoMsg"></div>
     </section>
+
+    <p class="meta" id="jnCopy" style="text-align:center;margin:18px 8px 6px">© 2026 Judy Notes 保留所有權利。未經同意，不得複製、修改、重新包裝、販售或散布。</p>
 
   </div>
 </div>
@@ -8284,7 +8288,7 @@
   $('saveBtn').addEventListener('click', function () { moneyN0 = records.length; }, true);
   $('saveBtn').addEventListener('click', function () { setTimeout(function () { if ($('moneyModal').classList.contains('on') && records.length > moneyN0) closeMoney(); }, 0); });
   // ===== v3.6.7：版本、找功能索引、問題回報 =====
-  var JN_VERSION = '3.6.11', jnErrs = [], jnLast = '';
+  var JN_VERSION = '3.6.12', jnErrs = [], jnLast = '';
   // v3.6.10：Judy Notes 售後客服信箱（只用 Email，不使用 LINE 客服）
   var SUPPORT_EMAIL = 'yamap4916@gmail.com';
   // 錯誤只記「錯誤種類＋程式行號」這種固定代號，不記錯誤訊息文字（訊息裡可能帶到客人或輸入的內容）
@@ -8359,7 +8363,7 @@
     if (t === 'report') { $('helpReportOut').innerHTML = ''; $('hrMailOut').innerHTML = ''; hrAltOpen(!SUPPORT_EMAIL); hrUpd(); }
   }
   function openHelp(tab) {
-    $('helpQ').value = ''; $('helpReportOut').innerHTML = ''; $('helpVer').textContent = 'Judy Notes 版本 v' + JN_VERSION;
+    $('helpQ').value = ''; $('helpReportOut').innerHTML = ''; $('helpVer').textContent = 'Judy Notes 版本 v' + JN_VERSION + '　© 2026 Judy Notes 保留所有權利';
     // 開啟當下先記住頁面和視窗（之後切到回報分頁時才不會變成「使用協助」）
     var pg = document.querySelector('.page.on'), mo = [].slice.call(document.querySelectorAll('.modal.on')).filter(function (m) { return m.id !== 'helpModal'; }).pop();
     hrCtx = { page: pg ? pg.id : '', modal: mo ? mo.id : '' };
