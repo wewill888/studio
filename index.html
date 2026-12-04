@@ -900,6 +900,8 @@
 
   /* 對話框 / 快速新增 / 提示 */
   .modal { position: fixed; inset: 0; background: rgba(30,25,15,.4); display: none; align-items: flex-end; justify-content: center; z-index: 20; }
+  #modal { z-index: 22; } /* 一次設定工作室裡打開新增服務時，要蓋在設定視窗上面 */
+  #suHoursSlot > #hoursCard { box-shadow: none; padding: 0; border: 0; margin: 0; }
   #modal { z-index: 22; }
   #uiDlg { z-index: 40; align-items: center; } /* v2.6：設定視窗可以疊在預約、工具畫面上，補完設定再回原畫面 */
   .modal.on { display: flex; }
@@ -2024,21 +2026,12 @@
     <p class="note" style="margin-top:0" id="suIntro">回答幾題，之後預約、結帳就能直接點選。每一題都可以跳過，隨時可以回來改。</p>
     <details class="grp studio-sec" id="suSecSvc"><summary><span><b>① 服務項目</b><span class="sum" id="suSumSvc"></span></span></summary>
     <div id="suSvcNow"></div>
-    <div class="row2"><div><label for="suSvcName">服務名稱</label><input type="text" id="suSvcName" maxlength="40" placeholder="例如：腋下除毛"></div>
-    <div><label for="suSvcPrice">價格 <span class="opt">（NT$）</span></label><input type="number" id="suSvcPrice" inputmode="numeric" min="0" step="1" placeholder="800"></div></div>
-    <label for="suSvcMin">服務時間 <span class="opt">（分鐘，可以跳過；填了才能查空檔）</span></label><input type="number" id="suSvcMin" inputmode="numeric" min="1" step="5" placeholder="例如 60">
-    <label for="suCat">服務分類 <span class="opt">（選填，例如：除毛、美睫）</span></label>
-    <input type="text" id="suCat" maxlength="30">
-    <details class="adv" id="suSvcBulk"><summary>一次新增好幾項（可以直接貼上價目表）</summary>
-    <label for="suSvc">服務和價格 <span class="opt">（一行一項，有寫分鐘會自動帶入時間）</span></label>
-    <textarea id="suSvc" placeholder="腋下 800&#10;全身舒壓90分鐘 $1680"></textarea>
+    <div class="hmode" id="suSvcPick"></div>
+    <div class="meta">和「設定與備份 → 服務項目」用同一套新增方式；新增後馬上存好。</div>
     </details>
-    </details>
-    <details class="grp studio-sec" id="suSecHours"><summary><span><b>② 營業時間</b><span class="sum" id="suSumHours"></span></span></summary>
-    <div id="suHoursNow"></div>
-    <div id="suHoursEdit"><label>每天幾點到幾點？<span class="opt">（例如 10:00 到 20:00；不知道可以空著）</span></label>
-    <div class="hours-row"><input type="time" id="suHOpen" value="" aria-label="開始時間"><span>到</span><input type="time" id="suHClose" value="" aria-label="結束時間"></div>
-    <p class="note">填了，「查空檔」就能列出可以約的時間。</p></div>
+    <details class="grp studio-sec" id="suSecHours"><summary><span><b>② 營業日期與時間</b><span class="sum" id="suSumHours"></span></span></summary>
+    <div class="meta">和「設定與備份」裡的營業設定是同一個畫面，改了就會存，可以全部跳過。</div>
+    <div id="suHoursSlot"></div>
     </details>
     <p class="note su-more-h">下面都已經有預設，不用現在改：</p>
     <details class="grp studio-sec" id="suSecBill"><summary><span><b>③ 收費方式與要用的功能</b><span class="sum" id="suSumBill"></span></span></summary>
@@ -3690,6 +3683,7 @@
   //   est：有幾筆的成本或時間是用「現在的服務設定」推算（舊紀錄沒有記下當時的數字），報告會標「含估算」。
   function monthStats(prefix, dayLimit) {
     prefix = prefix || monthPrefix();
+    var mDays = new Date(+prefix.slice(0, 4), +prefix.slice(5, 7), 0).getDate(); if (dayLimit > mDays) dayLimit = mDays; // 上個月同期：上個月比較短時，算到月底
     // v3.6.10：包堂、預收款也算到同一個截止日（有 dayLimit 就到那天；本月最多到今天；過去月份到月底）
     var asOf = prefix + '-' + pad(dayLimit || new Date(+prefix.slice(0, 4), +prefix.slice(5, 7), 0).getDate());
     if (asOf > todayStr() && prefix === todayStr().slice(0, 7)) asOf = todayStr();
@@ -3706,6 +3700,8 @@
     records.forEach(function (r) {
       if (r.date.slice(0, 7) !== prefix) return;
       if (dayLimit && +r.date.slice(8, 10) > dayLimit) return;
+      if (r.date > asOf) return; // v3.6.11：本月先建立的未來紀錄（例如 12/20 的收款）不算進「截至今天」的結果，紀錄本身不會刪
+
       if (r.type === 'expense') { st.cashOut += r.amount; st.expCat[r.category || '未分類'] = (st.expCat[r.category || '未分類'] || 0) + r.amount; return; }
       if (r.kind === 'pkg_redeem') { var v = redeemValue(r), sv0 = (r.serviceId ? getService(r.serviceId) : null) || (r.serviceName ? findByName(S().services, r.serviceName) : null); st.redeem += v; var hasSnap = r.snapCost != null || r.snapMin != null; svcAdd(r.serviceName, v, hasSnap ? r.snapCost : (sv0 ? sv0.cost : null), hasSnap ? r.snapMin : (sv0 ? sv0.minutes : null), !hasSnap); return; }
       var sign = r.kind === 'refund' ? -1 : 1;
@@ -3889,6 +3885,7 @@
   //   新客＝這段期間第一次完成服務；回客＝期間開始前就完成過服務。newBack＝新客在同一段期間又來了。
   //   人次（done）另外算。取消、沒來不算完成。只看到期間結束（或今天）為止的資料，歷史月份不會用到之後才發生的事。
   function rptData(pf, dayLimit) {
+    var md0 = new Date(+pf.slice(0, 4), +pf.slice(5, 7), 0).getDate(); if (dayLimit > md0) dayLimit = md0;
     var st = monthStats(pf, dayLimit), ss = serviceStats(st), start = pf + '-01', end = pf + '-' + pad(dayLimit || new Date(+pf.slice(0, 4), +pf.slice(5, 7), 0).getDate()), today = todayStr();
     if (end > today) end = today;
     var inP = function (d) { return d >= start && d <= end; };
@@ -3965,7 +3962,7 @@
     var pf = rptMonth, tdy = todayStr(), cur = pf === tdy.slice(0, 7), future = pf > tdy.slice(0, 7), dn = +tdy.slice(8, 10);
     // 本月還沒過完：和「上個月的同一段日子」比；過去的月份：和上個月整個月比
     var pPf = monthAdd(pf, -1), d = rptData(pf), p = rptData(pPf, cur ? dn : 0), y = +pf.slice(0, 4), m = +pf.slice(5, 7);
-    var cmpLbl = cur ? '上個月同期（' + (+pPf.slice(5)) + '/1–' + (+pPf.slice(5)) + '/' + dn + '）' : '上個月（' + (+pPf.slice(5)) + ' 月）';
+    var cmpLbl = cur ? '上個月同期（' + (+pPf.slice(5)) + '/1–' + (+pPf.slice(5)) + '/' + Math.min(dn, new Date(+pPf.slice(0, 4), +pPf.slice(5, 7), 0).getDate()) + '）' : '上個月（' + (+pPf.slice(5)) + ' 月）';
     var pHas = !!(p.done || p.off || p.st.cashIn || p.st.cashOut || records.some(function (r) { return r.date.slice(0, 7) === pPf && (!cur || +r.date.slice(8, 10) <= dn); }));
     var period = y + ' 年 ' + m + ' 月' + (cur ? '（1–' + dn + ' 日，月份還沒結束）' : '');
     $('rptMonthLbl').textContent = y + ' 年 ' + m + ' 月';
@@ -3978,6 +3975,8 @@
     var trendRows = []; for (var i = 5; i >= 0; i--) { var tpf = monthAdd(pf, -i), q = monthStats(tpf); trendRows.push({ pf: tpf, inc: q.cashIn, out: q.cashOut, has: records.some(function (r) { return r.date.slice(0, 7) === tpf; }), cur: tpf === tdy.slice(0, 7) }); }
     var hasTrend = trendRows.some(function (r) { return r.has; });
     var h = '<h3 class="rpt-h" style="border:0;padding-top:0;margin-top:10px">① 整體狀況</h3><div class="meta">期間：' + esc(period) + (pHas ? '　比較對象：' + esc(cmpLbl) : '') + '</div>';
+    var fut = cur ? records.filter(function (r) { return r.date.slice(0, 7) === pf && r.date > tdy; }) : [];
+    if (fut.length) h += '<div class="meta">這個月今天之後還有 ' + fut.length + ' 筆先記下的收支，到那天才會算進報告（紀錄都還在）。</div>';
     if (empty) {
       var lastPf = ''; for (var j = trendRows.length - 2; j >= 0; j--) if (trendRows[j].inc || trendRows[j].out) { lastPf = trendRows[j].pf; break; }
       h += '<div class="info-box">' + (cur ? '這個月' : m + ' 月') + '沒有收支或完成服務的紀錄（不是收入 0 元，是沒有記錄），所以還不能整理。' + (hasTrend ? '下面是前幾個月的狀況。' : '') + '<div class="tb" style="margin-top:6px">' + (lastPf ? '<button type="button" class="btn-sm main" data-rptgo="' + lastPf + '">看 ' + (+lastPf.slice(5)) + ' 月的報告</button>' : '') + '<button type="button" class="btn-sm" data-quick="money">記一筆收支</button><button type="button" class="btn-sm" data-quick="appt">記一筆預約</button></div></div>';
@@ -7170,13 +7169,13 @@
     var t = String(line || '').replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 65248); }).replace(/＄/g, '$').replace(/[，]/g, ',').replace(/．/g, '.').replace(/[－−]/g, '-').trim();
     if (!t) return null;
     var NUM = '[\\d][\\d,]*(?:\\.\\d+)?';
-    var priceRe = new RegExp('(NT\\$|\\$)\\s*(' + NUM + ')|(' + NUM + ')\\s*元', 'g'), ps = [], m;
-    while ((m = priceRe.exec(t))) ps.push({ s: (m[2] || m[3]).replace(/,/g, ''), i: m.index, len: m[0].length });
+    var priceRe = new RegExp('(NT\\$|\\$)\\s*(-?\\s*' + NUM + ')|(' + NUM + ')\\s*元', 'g'), ps = [], m;
+    while ((m = priceRe.exec(t))) ps.push({ s: (m[2] || m[3]).replace(/\s/g, ''), i: m.index, len: m[0].length });
     if (ps.length > 1) return { err: '這一行好像有 ' + ps.length + ' 個價格，如果是好幾項，請分成好幾行' };
     var p = ps[0], free = /免費|贈品|贈送|招待/.test(t);
     if (!p) {
       var nums = [], nr = new RegExp('(' + NUM + ')(?![\\d.]|\\s*(?:[\\d,]|分鐘|分|min|小時|hr|h\\b|堂|次|歲|cm|mm|ml|mL|g\\b|kg|克|公克|毫升|片|入|包|支|瓶|顆|組|張|盒|罐|oz|%|折|號|色|吋))', 'gi');
-      while ((m = nr.exec(t))) { var v0 = Number(m[1].replace(/,/g, '')); if (v0 >= 10) nums.push({ s: m[1].replace(/,/g, ''), i: m.index, len: m[0].length }); }
+      while ((m = nr.exec(t))) { var v0 = Number(m[1].replace(/,/g, '')); if (v0 >= 10 || (/^0+$/.test(m[1]) && /(^|\s)$/.test(t.slice(0, m.index)) && !t.slice(m.index + m[0].length).trim())) nums.push({ s: m[1], i: m.index, len: m[0].length }); }
       if (nums.length > 1) return { err: '這一行有好幾個數字，不確定哪個是價格，可以在價格前面加 $，例如「保養 60分鐘 $1200」' };
       p = nums[0];
       if (!p && !free) return { err: '找不到價格，請在這一行寫上價格，例如「保養 800」' };
@@ -7185,13 +7184,16 @@
     if (mn) mins = Number(mn[1]); else if (mm) mins = Math.round(Number(mm[1]) * 60);
     var price = null, warn = '', name;
     if (p) {
-      var before = t.slice(0, p.i), neg = /(^|[\s(（:：])-$/.test(before);
-      if (neg) before = before.replace(/-$/, '');
+      // v3.6.11：負號可能在 $ 前面、後面，或用空白隔開（「商品 - 500」也可能是分隔線）：都請使用者確認，不自己決定
+      var before = t.slice(0, p.i), raw = p.s, neg = /^-/.test(raw), dash = /-\s*$/.test(before);
+      raw = raw.replace(/^-/, ''); if (dash) before = before.replace(/-\s*$/, '');
       name = before + ' ' + t.slice(p.i + p.len);
-      var val = Number(p.s);
-      if (neg) warn = '價格前面有負號（-' + p.s + '），請確認價格；如果是折扣，請到「優惠方案」設定';
-      else if (/\.\d*[1-9]/.test(p.s)) warn = '價格有小數（' + p.s + '），Judy Notes 只記整數，請確認價格';
-      else price = Math.round(val);
+      var okComma = raw.indexOf(',') < 0 || /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(raw), num = raw.replace(/,/g, '');
+      if (neg || /(^|[\s(（:：$])-$/.test(t.slice(0, p.i))) warn = '價格前面有負號（-' + raw + '），請確認價格；如果是折扣，請到「優惠方案」設定';
+      else if (dash) warn = '數字前面有「-」（- ' + raw + '），不確定是分隔線還是負數，請確認價格';
+      else if (!okComma) warn = '金額的逗號位置不對（' + raw + '），請確認價格';
+      else if (/\.\d*[1-9]/.test(num)) warn = '價格有小數（' + raw + '），Judy Notes 只記整數，請確認價格';
+      else price = Math.round(Number(num));
     } else { name = t; warn = '沒有寫價格（看起來是免費或贈品），請確認價格，免費就填 0'; }
     name = name.replace(/\s*[\/／,、:：\-]\s*$/, '').replace(/^\s*[\/／,、:：\-]\s*/, '').replace(/[\/／]\s*(?=[（(])/, '').replace(/\s+/g, ' ').replace(/\s+([（(])/g, '$1').trim();
     // v3.6.9：「臉部保養 60分鐘 $1200」的分鐘已經帶進服務時間，名稱不再重複寫「60分鐘」
@@ -7307,7 +7309,8 @@
   };
   var ADD_DRAFT = 'judyNotes_addDraft_v1';
   function addDraft(v) { try { if (v === null) sessionStorage.removeItem(ADD_DRAFT); else if (v) sessionStorage.setItem(ADD_DRAFT, JSON.stringify(v)); else return JSON.parse(sessionStorage.getItem(ADD_DRAFT) || 'null'); } catch (e) { return null; } }
-  function addItemsFlow(k, catId, mode0) {
+  function addItemsFlow(k, catId, mode0, fromSu) {
+    if (fromSu == null) fromSu = $('setupModal').classList.contains('on');
     var K = ADD_KIND[k] || ADD_KIND.services, isSvc = k === 'services', dr = addDraft(), mode = '';
     if (dr && dr.k === k && Date.now() - dr.at < 7200000) { mode = dr.mode; catId = dr.catId || catId; } else { dr = null; mode = mode0 || 'one'; }
     var rows = dr && dr.rows ? dr.rows : [];
@@ -7325,7 +7328,7 @@
     fields.push({ key: 'x2', type: 'html', html: '<div id="bsPrev" role="status"></div>' + (isSvc ? '<details class="adv"><summary>其他格式範例</summary><div class="note" style="white-space:pre-line">【臉部】→ 下面幾行會放進「臉部」分類\n加購：肩頸加強 300 → 放進「加購」分類</div></details>' : '') + '</div>' });
     openDialog('新增' + K.n, fields, function (v) {
       if (!mode) return '先選上面一種方式';
-      if (mode !== 'one') { var r = saveRows(); if (!r) addDraft(null); return r; }
+      if (mode !== 'one') { var r = saveRows(); if (!r) { addDraft(null); if (fromSu) setTimeout(suSvcRender, 0); } return r; }
       var name = v.name, pr = intStr(v.price), mn = isSvc ? intStr(v.minutes) : null;
       if (!name) return '請填' + K.n + '名稱';
       if (pr === null || isNaN(pr)) return '請填' + (isSvc ? '價格' : '售價') + '（整數）';
@@ -7334,11 +7337,11 @@
       var a = { id: newId(), name: name, price: pr, catId: catId || '', active: true }; if (mn) a.minutes = mn;
       var err = commit(function () { S()[k].push(a); });
       if (err) return err;
-      addDraft(null); if (catId) openGroups[catId] = true;
+      addDraft(null); if (catId) openGroups[catId] = true; if (fromSu) setTimeout(suSvcRender, 0);
       toast('已新增' + K.n + '「' + name + '」' + (isSvc && !mn ? '\n服務時間之後可以在「設定與備份 → 服務項目」補' : ''), true);
       return null;
     });
-    var keep = function () { if (mode) addDraft({ k: k, catId: catId || '', mode: mode, lines: $('mf_lines') ? $('mf_lines').value : '', rows: rows, at: Date.now() }); };
+    var keep = function () { if (mode) addDraft({ k: k, catId: catId || '', mode: mode, lines: $('mf_lines') ? $('mf_lines').value : '', rows: rows, su: !!fromSu, at: Date.now() }); };
     // v3.6.10：預覽可以直接改：每一項的名稱、價格、時間、要不要新增。按下「確認新增 N 項」時，存進去的就是畫面上勾選的這 N 項
     var exists = function (nm) { var y = S()[k].filter(function (z) { return z.name === nm && !z.archived; })[0]; return y || null; };
     var build = function (text) {
@@ -7419,7 +7422,7 @@
   }
   // 取消新增時清掉暫存；重新整理頁面時，如果有沒做完的新增，自動回到原本的步驟
   $('mCancel').addEventListener('click', function () { if ($('bsPick')) addDraft(null); });
-  setTimeout(function () { var d = addDraft(); if (d && Date.now() - d.at < 1800000 && d.mode && ADD_KIND[d.k]) addItemsFlow(d.k, d.catId, d.mode); }, 1200);
+  setTimeout(function () { var d = addDraft(); if (d && Date.now() - d.at < 1800000 && d.mode && ADD_KIND[d.k]) { if (d.su && !$('setupModal').classList.contains('on')) { var wb = $('jnBoot'); if (wb) wb.style.display = 'none'; openSetup(); } addItemsFlow(d.k, d.catId, d.mode, d.su); } }, 1200);
   function saveSvcLines(k, catId, text, previewed) {
     var pr = parseSvcLines(text, k);
     if (pr.err) return pr.err;
@@ -8281,7 +8284,7 @@
   $('saveBtn').addEventListener('click', function () { moneyN0 = records.length; }, true);
   $('saveBtn').addEventListener('click', function () { setTimeout(function () { if ($('moneyModal').classList.contains('on') && records.length > moneyN0) closeMoney(); }, 0); });
   // ===== v3.6.7：版本、找功能索引、問題回報 =====
-  var JN_VERSION = '3.6.10', jnErrs = [], jnLast = '';
+  var JN_VERSION = '3.6.11', jnErrs = [], jnLast = '';
   // v3.6.10：Judy Notes 售後客服信箱（只用 Email，不使用 LINE 客服）
   var SUPPORT_EMAIL = 'yamap4916@gmail.com';
   // 錯誤只記「錯誤種類＋程式行號」這種固定代號，不記錯誤訊息文字（訊息裡可能帶到客人或輸入的內容）
@@ -9264,7 +9267,7 @@
     if (review) setTimeout(function () { $('wpBack').focus(); }, 30);
   }
   function hideWelcome() { $('welcomePage').classList.remove('on'); document.body.classList.remove('wel-on'); welMode = ''; }
-  $('suWStart').addEventListener('click', function () { hideWelcome(); openSetup({ fresh: true }); $('suTitle').textContent = '👋 先設定你的工作室'; setTimeout(function () { $('suSvcName').focus(); }, 30); });
+  $('suWStart').addEventListener('click', function () { hideWelcome(); openSetup({ fresh: true }); $('suTitle').textContent = '👋 先設定你的工作室'; });
   $('suWSkip').addEventListener('click', function () { hideWelcome(); $('suSkip').click(); });
   // v3.6.7：第一次打開，直接從想做的事開始；不先要求設定
   document.addEventListener('click', function (e) {
@@ -9303,27 +9306,41 @@
     $('suSumDisp').textContent = '目前：' + FONT_LABEL[suFsPick];
     var H0 = extra.settings.hours, hSet = !!(H0.set && H0.dayMode);
     $('suSumHours').textContent = hSet ? '目前：' + HDAY_TXT[H0.dayMode] + (H0.timeMode ? '・' + HTIME_TXT[H0.timeMode] : '') : '還沒有設定（第一次查空檔時再設也可以）';
-    $('suHoursNow').innerHTML = hSet ? '<div class="info-box" style="margin-top:0">已經設定好了。要改公休日或單日時間，到 <button type="button" class="linkbtn" data-sugo="hours" style="padding:0">設定與備份 → 營業日期與時間</button>。</div>' : '';
-    show('suHoursEdit', !hSet); $('suHOpen').value = ''; $('suHClose').value = '';
-    $('suSvcNow').innerHTML = svcs.length ? '<div class="info-box" style="margin-top:0">已經有：' + esc(svcs.map(function (x) { return x.name + ' ' + money(x.price || 0); }).join('、')) + '<div class="meta">要改價格或停用某一項，到 <button type="button" class="linkbtn" data-sugo="services" style="padding:0">設定與備份 → 服務項目</button> 調整那一項就好。下面只用來新增。</div></div>' : '';
+    suHoursIn(true);
+    suSvcRender();
     $('suPromoNow').innerHTML = prs.length ? '<div class="info-box" style="margin-top:0">已經有：' + esc(prs.map(function (x) { return x.name; }).join('、')) + '<div class="meta">要修改某一個，到 <button type="button" class="linkbtn" data-sugo="promos" style="padding:0">設定與備份 → 優惠方案</button>。下面選的會「新增」，不會改掉原本的。</div></div>' : '';
     // v2.5：第一次只展開服務項目；沒有點開的區塊，儲存時不會改動
     suOpened = {};
     // v3.6.5：第一次打開服務和營業時間；之後打開時，自動展開第一個還沒設定的地方
     var firstOpen = !again || !svcs.length ? ['suSecSvc'] : [];
     document.querySelectorAll('#setupModal details.studio-sec').forEach(function (d) { d.open = firstOpen.indexOf(d.id) >= 0; if (d.open) suOpened[d.id] = true; });
-    $('suSvcBulk').open = false;
     $('suTitle').textContent = again ? '🏠 一次設定工作室' : '👋 先設定你的工作室';
     $('suIntro').textContent = again ? '點開想調整的部分就好，沒點開、沒動到的地方不會改變。' : '已經準備好價目表的話，在這裡一次加好；其他都有預設，想改再點開。';
     show('suForm', true);
     $('suSave').textContent = again ? '儲存設定' : '完成，開始使用'; $('suSkip').textContent = again ? '關閉' : '先跳過';
     $('suPay').innerHTML = S().payMethods.filter(function (p) { return !p.archived; }).map(function (p) { return '<button data-payid="' + esc(p.id) + '" class="' + (p.active !== false ? 'on' : '') + '">' + PAY_ICON(p.name) + ' ' + esc(payName(p)) + '</button>'; }).join('');
-    $('suCat').value = ''; $('suSvc').value = ''; $('suSvcName').value = ''; $('suSvcPrice').value = ''; $('suSvcMin').value = ''; $('suPayMore').value = ''; $('suAmt').value = ''; $('suMsg').textContent = '';
+    $('suPayMore').value = ''; $('suAmt').value = ''; $('suMsg').textContent = '';
     document.querySelectorAll('#suPromo button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-sp') === 'none'); });
     document.querySelectorAll('#suPct button').forEach(function (b) { b.classList.remove('on'); });
     syncSetupPromo();
     $('setupModal').classList.add('on');
   }
+  // v3.6.11：一次設定工作室的服務和營業時間，直接用設定頁同一套畫面（不再維護舊的輸入欄位）
+  function suSvcRender() {
+    var svcs = S().services.filter(function (x) { return !x.archived; });
+    $('suSumSvc').textContent = svcs.length ? '目前 ' + svcs.length + ' 項' : '還沒有設定';
+    $('suSvcNow').innerHTML = svcs.length ? '<div class="info-box" style="margin-top:0">已經有：' + esc(svcs.map(function (x) { return x.name + ' ' + money(x.price || 0); }).join('、')) + '<div class="meta">要改價格或停用某一項，到 <button type="button" class="linkbtn" data-sugo="services" style="padding:0">設定與備份 → 服務項目</button>。</div></div>' : '';
+    var tile = function (m, t, sub) { return '<button type="button" data-suadd="' + m + '"><span class="mcal">' + ADD_ICON[m] + '</span><b>' + t + '</b><small>' + sub + '</small></button>'; };
+    $('suSvcPick').innerHTML = tile('one', '手動新增', '一項一項加') + tile('paste', '貼上文字', '一次新增多項') + tile('photo', '用 AI 整理照片', '價目表照片轉文字');
+  }
+  var suHoursHome = null;
+  function suHoursIn(on) {
+    var hc = $('hoursCard'); if (!hc) return;
+    if (on) { if (!suHoursHome) { suHoursHome = document.createComment('hoursCard'); hc.parentNode.insertBefore(suHoursHome, hc); } $('suHoursSlot').appendChild(hc); hc.open = true; renderHours(); }
+    else if (suHoursHome && hc.parentNode === $('suHoursSlot')) { suHoursHome.parentNode.insertBefore(hc, suHoursHome); hc.open = false; renderHours(); }
+  }
+  new MutationObserver(function () { if (!$('setupModal').classList.contains('on')) { suHoursIn(false); } }).observe($('setupModal'), { attributes: true, attributeFilter: ['class'] });
+  $('suSvcPick').addEventListener('click', function (e) { var b = e.target.closest('[data-suadd]'); if (b) addItemsFlow('services', '', b.getAttribute('data-suadd'), true); });
   function syncSetupPromo() {
     var on = function (k) { var b = document.querySelector('#suPromo [data-sp="' + k + '"]'); return b && b.classList.contains('on'); };
     show('suPctWrap', on('percent')); show('suAmtWrap', on('amount')); show('suPriceNote', on('price'));
@@ -9342,8 +9359,6 @@
   $('suFs').addEventListener('click', function (e) { var b = e.target.closest('[data-fs]'); if (!b) return; suFsPick = +b.getAttribute('data-fs'); applyFont(suFsPick); document.querySelectorAll('#suFs [data-fs]').forEach(function (x) { x.classList.toggle('on', x === b); }); });
   $('setupModal').addEventListener('click', function (e) { var g = e.target.closest('[data-sugo]'); if (!g) return; applyFont(); $('setupModal').classList.remove('on'); showPage('settings'); var k = g.getAttribute('data-sugo'); var el = k === 'promos' ? $('promosCard') : (k === 'hours' ? $('hoursCard') : $('setServices')); if (el) { if (el.tagName === 'DETAILS') el.open = true; el.scrollIntoView({ block: 'start' }); } });
   $('suSkip').addEventListener('click', function () {
-    var typed = ($('suSvcName').value || '').trim() || ($('suSvcPrice').value || '').trim() || ($('suSvc').value || '').trim();
-    if (typed && confirm('剛剛填的服務還沒存。\n\n按「確定」先存起來；按「取消」就不存，直接離開。')) { $('suSave').click(); return; }
     var first = !S().onboarded;
     commit(function () { if (first && isBrandNew()) S().starter = true; S().onboarded = true; });
     applyFont();
@@ -9353,31 +9368,10 @@
   $('suSave').addEventListener('click', function () {
     var firstRun = !S().onboarded && isBrandNew();
     var fail = function (t) { $('suMsg').textContent = t; };
-    var lines = $('suSvc').value.split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean), svcs = [];
-    var oneName = $('suSvcName').value.trim(), onePrice = $('suSvcPrice').value.trim();
-    if (oneName || onePrice) {
-      if (!oneName) return fail('請填服務名稱，或把價格清空');
-      if (onePrice === '' || isNaN(intStr(onePrice)) || intStr(onePrice) < 0) return fail('請填「' + oneName + '」的價格（整數），或把服務名稱清空');
-      var oneMin = intStr($('suSvcMin').value);
-      if (isNaN(oneMin) || oneMin === 0) return fail('服務時間請填分鐘數（整數），不知道可以空著');
-      svcs.push(oneMin ? { name: oneName, price: intStr(onePrice), minutes: oneMin } : { name: oneName, price: intStr(onePrice) });
-    }
-    if (lines.length) {
-      var spr = parseSvcLines(lines.join('\n'));
-      if (spr.err) return fail('服務' + spr.err);
-      if (!spr.list.length && spr.held.length) return fail(svcHeldText(spr.held));
-      if (!confirm(svcConfirmText(spr.list, spr.held))) return fail('已取消，服務還沒有新增。可以修改後再按一次儲存。');
-      svcs = svcs.concat(spr.list);
-    }
+    var svcs = [];
     var payOn = {}; document.querySelectorAll('#suPay [data-payid]').forEach(function (b) { payOn[b.getAttribute('data-payid')] = b.classList.contains('on'); });
     var more = $('suPayMore').value.split(/[,，、]/).map(function (x) { return x.trim(); }).filter(Boolean);
     var opB = !!suOpened.suSecBill, opP = !!suOpened.suSecPay, opPr = !!suOpened.suSecPromo, opD = !!suOpened.suSecDisp;
-    // v3.6.5：還沒設定營業時間時，用畫面上的時間（預設每天 10:00–20:00）；兩格都清空就是先不設定
-    var Hn = extra.settings.hours, hOpen = $('suHOpen').value, hClose = $('suHClose').value, setH = null;
-    if (!(Hn.set && Hn.dayMode) && (hOpen || hClose)) {
-      if (!hOpen || !hClose || hm(hClose) <= hm(hOpen)) return fail('營業時間請填開始和結束，而且結束要比開始晚（或兩格都清空，先不設定）');
-      setH = [hOpen, hClose];
-    }
     if (opP && !Object.keys(payOn).some(function (k) { return payOn[k]; }) && !more.length) return fail('請至少選一種付款方式（或先按「先跳過」）');
     var pcts = [], amt = null;
     document.querySelectorAll('#suPct button.on').forEach(function (b) { pcts.push(+b.getAttribute('data-pct')); });
@@ -9385,15 +9379,7 @@
     if (!opPr || !document.querySelector('#suPromo [data-sp="percent"]').classList.contains('on')) pcts = [];
     var done = [];
     var err = commit(function () {
-      var catId = '';
-      var cn = $('suCat').value.trim();
-      if (cn && svcs.length) {
-        var ec = S().serviceCats.find(function (c) { return c.name === cn && !c.archived; });
-        if (!ec) { ec = { id: newId(), name: cn, active: true }; S().serviceCats.push(ec); }
-        catId = ec.id;
-      }
-      var nAdd = 0;
-      if (setH) { var HH = extra.settings.hours; HH.dayMode = 'daily'; HH.timeMode = 'same'; HH.same = setH; HH.set = true; done.push('營業時間：每天 ' + setH[0] + '–' + setH[1]); }
+      var catId = '', nAdd = 0;
       svcs.forEach(function (x) { if (!S().services.some(function (y) { return y.name === x.name && !y.archived; })) { var ns = { id: newId(), name: x.name, price: x.price, catId: x.cat ? svcCatIdByName(x.cat) : catId, active: true }; if (x.minutes) ns.minutes = x.minutes; S().services.push(ns); nAdd++; } });
       if (nAdd) done.push('新增 ' + nAdd + ' 項服務');
       if (opB) {
